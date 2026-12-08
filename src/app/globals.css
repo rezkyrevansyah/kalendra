@@ -3,6 +3,7 @@
 @import "./attachments.css";
 @import "./sprints.css";
 @import "./progress.css";
+@import "./success-dialog.css";
 
 :root {
   --primary: #47458d;

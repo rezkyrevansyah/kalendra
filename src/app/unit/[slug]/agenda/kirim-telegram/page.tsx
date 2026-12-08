@@ -2,9 +2,9 @@ import Link from "next/link";
 import { adminWorkspace } from "@/auth/server";
 import { agendaPath, listAgendas } from "@/agenda/data";
 import { PageTitle } from "@/agenda/ui";
-import { ActionForm } from "@/ui/action-form";
 import { publishAgenda } from "@/telegram/actions";
 import { listTelegramGroups, publicationPreview } from "@/telegram/publication";
+import { SendForm } from "@/telegram/send-form";
 import { SelectionPanel } from "@/telegram/selection-panel";
 import { parseSelection } from "@/telegram/selection";
 
@@ -29,7 +29,7 @@ export default async function SendToTelegram({ params, searchParams }: PageProps
   const group = typeof query.grup === "string" ? query.grup : undefined;
   const selected = groups.find((entry) => entry.chatId === group) ?? (groups.length === 1 ? groups[0] : undefined);
   const nothingPicked = selection.mode === "satuan" && !selection.dates.length;
-  const previewHtml = preview.content.replaceAll("<a href=", '<a target="_blank" rel="noreferrer" href=');
+  const previewHtml = preview.content.replace(/https?:\/\/[^\s<]+/g, (url) => `<a target="_blank" rel="noreferrer" href="${url}">${url}</a>`);
 
   return <>
     <PageTitle title="Kirim ke Grup Telegram" subtitle="Pilih tanggal agenda, periksa pratinjau, lalu kirim ke grup." />
@@ -47,7 +47,7 @@ export default async function SendToTelegram({ params, searchParams }: PageProps
       <section className="panel detail-panel form-stack publication-target"><h2>Tujuan pengiriman</h2>
         <p className="muted">{preview.agendaIds.length} agenda dari {preview.dayCount} hari akan dikirim sebagai satu pesan baru. Kamu bisa mengirim lagi kapan saja.</p>
         {preview.tooLong && <p className="error" role="alert">Pesan melebihi batas 4.096 karakter Telegram. Kecilkan rentang atau pilih tanggal tertentu.</p>}
-        {groups.length ? <ActionForm label="Kirim ke Telegram" action={publishAgenda.bind(null, slug)}>
+        {groups.length ? <SendForm action={publishAgenda.bind(null, slug)} historyHref={base + "/publikasi"}>
           <input type="hidden" name="version" value={preview.version} />
           <input type="hidden" name="mode" value={selection.mode} />
           <input type="hidden" name="mulai" value={requested.start} />
@@ -55,7 +55,7 @@ export default async function SendToTelegram({ params, searchParams }: PageProps
           {selection.dates.map((date) => <input key={date} type="hidden" name="tanggal" value={date} />)}
           <label>Grup Telegram<select required name="chatId" defaultValue={selected?.chatId}><option value="">Pilih grup</option>{groups.map((entry) => <option key={entry.chatId} value={entry.chatId}>{entry.title}</option>)}</select></label>
           <p className="muted">Siapa pun yang memiliki link lampiran aktif dapat membukanya.</p>
-        </ActionForm> : <Link className="button primary" href={"/unit/" + slug + "/pengaturan/integrasi/telegram"}>Hubungkan grup Telegram</Link>}
+        </SendForm> : <Link className="button primary" href={"/unit/" + slug + "/pengaturan/integrasi/telegram"}>Hubungkan grup Telegram</Link>}
         <div><Link className="button" href={base}>Kembali ke agenda</Link></div>
       </section>
     </div>

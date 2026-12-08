@@ -1,6 +1,7 @@
 "use server";
 
 import { and, eq } from "drizzle-orm";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { adminWorkspace, workspace } from "@/auth/server";
 import { agendaPath } from "@/agenda/data";
@@ -73,7 +74,9 @@ export async function refreshGroupNames(slug: string): Promise<FormState> {
   redirect("/unit/" + slug + "/pengaturan/integrasi?telegram=" + (changed ? "diperbarui" : "terbaru"));
 }
 
-export async function publishAgenda(slug: string, _state: FormState, form: FormData): Promise<FormState> {
+export type PublishState = { error: string } | { sent: true } | null;
+
+export async function publishAgenda(slug: string, _state: PublishState, form: FormData): Promise<PublishState> {
   const { unit } = await adminWorkspace(slug);
   const chatId = form.get("chatId");
   if (typeof chatId !== "string" || !/^-\d{1,16}$/.test(chatId)) return { error: "Pilihan grup tidak valid." };
@@ -84,5 +87,6 @@ export async function publishAgenda(slug: string, _state: FormState, form: FormD
   if (!preview.agendaIds.length) return { error: "Belum ada agenda untuk dikirim pada pilihan tanggal ini." };
   const error = await publishTelegram({ unitId: unit.id, chatId, period: preview.period, content: preview.content, agendaIds: preview.agendaIds });
   if (error) return { error };
-  redirect(agendaPath(slug) + "/publikasi");
+  revalidatePath(agendaPath(slug) + "/publikasi");
+  return { sent: true };
 }
