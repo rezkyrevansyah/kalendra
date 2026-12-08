@@ -2,6 +2,7 @@
 @import "./login.css";
 @import "./attachments.css";
 @import "./sprints.css";
+@import "./progress.css";
 
 :root {
   --primary: #47458d;

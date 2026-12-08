@@ -111,6 +111,7 @@ Admin agenda, Notulis, PIC, Koordinator, Anggota (`src/auth/roles.ts`). Kontrol 
 - **Isian tidak hilang.** Menambah lokasi atau peserta di tab baru lalu memuat ulang pilihan tidak menghapus isian, tanggal, dan lampiran di form. Tombol simpan tetap terlihat saat form digulir di HP.
 - **Kembali ke asal.** Setelah masuk, pengguna diarahkan ke tujuan semula (`src/auth/return-path.ts`). Halaman tugas dan hasil menyediakan tautan ke agenda asal.
 - **Umpan balik.** Aksi form memakai `src/ui/action-form.tsx`: tombol dinonaktifkan dan berlabel "Memproses…" saat diproses, pesan galat tampil di atas tombol dengan `role="alert"`.
+- **Garis pemuatan.** Garis 3 px di tepi atas layar muncul saat pengguna berpindah halaman lewat tautan internal. Garis merayap hingga sekitar 90 persen, penuh saat halaman siap, lalu memudar. Gradasi memakai `--primary` ke ungu muda dan hijau mint dengan kepala bercahaya. Animasi dimatikan pada `prefers-reduced-motion`. Kode ada di `src/ui/route-progress.tsx` dan `src/app/progress.css`.
 - **Pratinjau sebelum kirim.** Publikasi Telegram menampilkan pratinjau pesan mingguan. Pesan yang sama diperbarui saat agenda direvisi.
 - **Tautan lampiran.** Satu tautan membuka satu lampiran tanpa login. Admin dapat menyalin dan menonaktifkannya. Tautan nonaktif menampilkan halaman penjelasan, bukan galat teknis.
 

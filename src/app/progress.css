@@ -1,0 +1,34 @@
+/* Garis pemuatan halaman di tepi atas layar. Dipasang oleh src/ui/route-progress.tsx. */
+.route-progress {
+  --progress: 0%;
+  position: fixed; inset: 0 0 auto 0; z-index: 100; height: 3px; pointer-events: none;
+  opacity: 0; transition: opacity .3s ease;
+}
+.route-progress[data-state="loading"], .route-progress[data-state="done"] { opacity: 1; }
+.route-progress[data-state="done"] { opacity: 0; transition-delay: .15s; }
+
+.route-progress::before {
+  content: ""; position: absolute; inset: 0 auto 0 0; width: var(--progress);
+  border-radius: 0 3px 3px 0;
+  background: linear-gradient(90deg, var(--primary), #8d89e0 45%, #5fb89a 75%, #8d89e0);
+  background-size: 200% 100%; animation: route-progress-flow 1.4s linear infinite;
+  transition: width .25s ease-out;
+}
+/* Kepala garis yang bercahaya. */
+.route-progress::after {
+  content: ""; position: absolute; top: -2px; left: calc(var(--progress) - 8px); width: 16px; height: 7px;
+  border-radius: 50%; background: #8d89e0; filter: blur(4px); opacity: .85;
+  transition: left .25s ease-out;
+}
+.route-progress[data-state="idle"]::before, .route-progress[data-state="idle"]::after { transition: none; }
+
+@keyframes route-progress-flow { to { background-position: -200% 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .route-progress::before { animation: none; background: var(--primary); }
+  .route-progress::after { display: none; }
+}
+@media (forced-colors: active) {
+  .route-progress::before { background: Highlight; }
+  .route-progress::after { display: none; }
+}
