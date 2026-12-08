@@ -2,7 +2,9 @@ import Link from "next/link";
 import { Cloud, Plus, Send } from "lucide-react";
 import { adminWorkspace } from "@/auth/server";
 import { DetailRow, TabbedPageHeader } from "@/agenda/ui";
+import { refreshGroupNames } from "@/telegram/actions";
 import { listTelegramGroups } from "@/telegram/publication";
+import { ActionForm } from "@/ui/action-form";
 import { db } from "@/db/client";
 import { jiraConnections } from "@/db/schema";
 import { eq } from "drizzle-orm";
@@ -17,12 +19,15 @@ export default async function Integrations({ params, searchParams }: PageProps<"
   return <>
     <TabbedPageHeader title="Integrasi" subtitle="Kelola koneksi untuk unit aktif."
       tabs={<SettingsTabs base={base} active="integrasi" admin />} />
+    {query.telegram === "diperbarui" && <p className="notice" role="status">Nama grup Telegram sudah diperbarui.</p>}
+    {query.telegram === "terbaru" && <p className="notice" role="status">Nama grup Telegram sudah sesuai dengan yang ada di Telegram.</p>}
     {query.jira === "gagal" && <p className="error" role="alert">Koneksi Jira belum berhasil. Coba lagi dari halaman ini.</p>}
     <div className="integration-grid">
       <section className="panel detail-panel form-stack"><h2>Telegram</h2>
         <div><span className={"status " + (groups.length ? "status-aktif" : "status-terjadwal")}>{groups.length ? "Terhubung" : "Belum terhubung"}</span></div>
         {groups.map((group) => <DetailRow key={group.chatId} title={group.title} description="Grup publikasi" icon={<Send size={16} />} />)}
-        <div><Link className="button" href={base + "/integrasi/telegram"}><Plus size={16} />Hubungkan grup</Link></div>
+        <div className="integration-actions"><Link className="button" href={base + "/integrasi/telegram"}><Plus size={16} />Hubungkan grup</Link>
+          {groups.length > 0 && <ActionForm secondary className="inline-form" label="Segarkan nama grup" action={refreshGroupNames.bind(null, slug)} />}</div>
       </section>
       <section className="panel detail-panel form-stack"><h2>Jira Cloud</h2>
         <div><span className={"status " + (jira ? "status-aktif" : "status-terjadwal")}>{jira ? "Terhubung" : "Belum terhubung"}</span></div>

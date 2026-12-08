@@ -1,5 +1,8 @@
 .integration-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
 .compact-panel { max-width: 660px; }
+.integration-actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; }
+.inline-form { display: contents; }
+.integration-actions .error { flex-basis: 100%; order: 3; }
 .publication-layout { grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); }
 .publication-preview { background: #edf0f8; }
 .publication-target { position: sticky; top: 16px; }

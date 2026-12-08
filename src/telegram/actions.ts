@@ -1,15 +1,15 @@
 "use server";
 
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { adminWorkspace, workspace } from "@/auth/server";
 import { agendaPath } from "@/agenda/data";
 import type { FormState } from "@/agenda/actions";
 import { db } from "@/db/client";
-import { telegramAccounts } from "@/db/schema";
-import { telegram, type TelegramUpdate } from "./client";
+import { telegramAccounts, telegramGroups } from "@/db/schema";
+import { telegram, TelegramError, type TelegramChat, type TelegramUpdate } from "./client";
 import { consumePairing, makePairing, pairingCommand, pairingConfirmed } from "./pairing";
-import { publicationPreview, publishTelegram } from "./publication";
+import { listTelegramGroups, publicationPreview, publishTelegram } from "./publication";
 import { parseSelection } from "./selection";
 
 export async function startPairing(slug: string, purpose: "group" | "account") {
@@ -47,6 +47,30 @@ export async function unlinkTelegram(slug: string) {
   const { user } = await workspace(slug);
   await db().delete(telegramAccounts).where(eq(telegramAccounts.userId, user.id));
   redirect("/unit/" + slug + "/pengaturan/akun");
+}
+
+/** Mengambil nama grup terbaru dari Telegram dan memperbarui nama yang tersimpan di sistem. */
+export async function refreshGroupNames(slug: string): Promise<FormState> {
+  const { unit } = await adminWorkspace(slug);
+  const groups = await listTelegramGroups(unit.id);
+  let changed = 0;
+  const unreachable: string[] = [];
+  for (const group of groups) {
+    try {
+      const chat = await telegram<TelegramChat>("getChat", { chat_id: group.chatId });
+      if (chat.title && chat.title !== group.title) {
+        await db().update(telegramGroups).set({ title: chat.title }).where(and(eq(telegramGroups.chatId, group.chatId), eq(telegramGroups.unitId, unit.id)));
+        changed++;
+      }
+    } catch (error) {
+      // 400 atau 403: bot sudah dikeluarkan dari grup atau grup berpindah ke ID baru. Lainnya: gangguan sementara.
+      if (!(error instanceof TelegramError) || error.status >= 500 || error.status === 401 || error.status === 429)
+        return { error: "Telegram belum dapat diperiksa. Coba lagi sebentar lagi." };
+      unreachable.push(group.title);
+    }
+  }
+  if (unreachable.length) return { error: "Bot tidak dapat mengakses " + unreachable.join(", ") + ". Pastikan bot masih menjadi anggota grup, atau hubungkan grup lagi." };
+  redirect("/unit/" + slug + "/pengaturan/integrasi?telegram=" + (changed ? "diperbarui" : "terbaru"));
 }
 
 export async function publishAgenda(slug: string, _state: FormState, form: FormData): Promise<FormState> {
