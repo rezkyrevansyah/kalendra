@@ -16,7 +16,7 @@ export default async function Templates({ params, searchParams }: PageProps<"/un
   const kind = typeof query.jenis === "string" && Object.hasOwn(kinds, query.jenis) ? query.jenis as keyof typeof kinds : undefined;
   const filtered = entries.filter((entry) => !kind || entry.kind === kind);
   return <>
-    <TabbedPageHeader title="Template agenda" subtitle="Gunakan template untuk menyusun agenda berulang."
+    <TabbedPageHeader title="Template agenda" subtitle="Susun agenda berulang dari template."
       tabs={<AgendaTabs base={base} active="Template" showPublications={unit.role === "admin"} />} actions={unit.role === "admin" &&
       <Link className="button primary" href={`${base}/template/baru`}><Plus size={16} />Buat template</Link>} />
     <div className="list-tools">
