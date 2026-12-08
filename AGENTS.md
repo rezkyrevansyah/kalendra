@@ -16,7 +16,7 @@ Kalendra (Kanal Elektronik Jadwal dan Rencana) adalah aplikasi web internal BAZN
 
 - Periksa keanggotaan unit dan hak akses di server untuk agenda, hasil kegiatan, dan tindak lanjut. Pembaruan status dari web maupun Telegram hanya boleh diterima dari PIC yang ditugaskan atau admin yang berwenang.
 - Simpan lampiran di bucket privat. Akses tanpa login menggunakan token yang berlaku untuk satu lampiran. Validasi token sebelum menerbitkan URL baca sementara. Setelah token dinonaktifkan, hentikan penerbitan URL baca baru.
-- Simpan agenda dan tindak lanjut secara lokal agar tetap dapat dikelola saat Telegram atau Jira gagal. Gunakan riwayat pengiriman dan referensi issue untuk mencegah duplikasi saat percobaan ulang. Perbarui pesan Telegram yang masih tersedia saat agenda direvisi.
+- Simpan agenda dan tindak lanjut secara lokal agar tetap dapat dikelola saat Telegram atau Jira gagal. Gunakan riwayat pengiriman dan referensi issue untuk mencegah duplikasi saat percobaan ulang. Admin boleh mengirim agenda ke Telegram berkali-kali. Setiap pengiriman menjadi pesan baru dengan riwayatnya sendiri.
 - Simpan kredensial integrasi di sisi server. Gunakan data contoh, grup Telegram uji, dan board Jira uji untuk verifikasi integrasi.
 
 ## Commit dan push

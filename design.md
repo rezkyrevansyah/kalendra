@@ -84,6 +84,8 @@ Desktop (lebar > 760 px)                 HP (lebar <= 760 px)
 | Tabel | `.table-wrap`, `src/ui/scroll-table.tsx` | Dapat digeser horizontal pada HP. Baris dipisah garis tipis. |
 | Baris daftar | `.detail-row`, `.mobile-row` | Pengganti tabel pada HP, minimal 64 px. |
 | Lencana status | `.status`, `.status-terlaksana`, `.status-aktif`, `.status-batal` | Pil 26 px. Terjadwal netral ungu, terlaksana hijau, batal abu. |
+| Paginasi | `.pagination`, `src/ui/pagination.tsx` | Tombol bernomor dengan Sebelumnya dan Berikutnya (nonaktif di ujung), halaman aktif berwarna utama, titik untuk celah. Pada layar sempit hanya ikon. |
+| Kontrol segmen | `.segmented` | Pilihan dua cara (misalnya rentang atau satuan) berupa tautan, tanpa JavaScript. |
 | Dropdown | `.dropdown-panel` | Maks. 330 px dan tinggi 315 px, dapat digulir. |
 | Kosong | `.empty` | Ikon ungu, judul, penjelasan, dan aksi berikutnya. |
 | Metrik | `.summary-metrics` | Empat kartu pada desktop. |
@@ -112,7 +114,8 @@ Admin agenda, Notulis, PIC, Koordinator, Anggota (`src/auth/roles.ts`). Kontrol 
 - **Kembali ke asal.** Setelah masuk, pengguna diarahkan ke tujuan semula (`src/auth/return-path.ts`). Halaman tugas dan hasil menyediakan tautan ke agenda asal.
 - **Umpan balik.** Aksi form memakai `src/ui/action-form.tsx`: tombol dinonaktifkan dan berlabel "Memproses…" saat diproses, pesan galat tampil di atas tombol dengan `role="alert"`.
 - **Garis pemuatan.** Garis 3 px di tepi atas layar muncul saat pengguna berpindah halaman lewat tautan internal. Garis merayap hingga sekitar 90 persen, penuh saat halaman siap, lalu memudar. Gradasi memakai `--primary` ke ungu muda dan hijau mint dengan kepala bercahaya. Animasi dimatikan pada `prefers-reduced-motion`. Kode ada di `src/ui/route-progress.tsx` dan `src/app/progress.css`.
-- **Pratinjau sebelum kirim.** Publikasi Telegram menampilkan pratinjau pesan mingguan. Pesan yang sama diperbarui saat agenda direvisi.
+- **Kirim ke Grup Telegram.** Tombol di menu Agenda membuka halaman sendiri. Pilihan minggu di daftar agenda hanya filter tampilan. Di halaman kirim, admin memilih **Rentang tanggal** (dari, sampai, dan pilihan cepat Hari ini, Minggu ini, Minggu depan) atau **Pilih tanggal satuan** (daftar tanggal yang punya agenda, dapat dicentang). Pilihan tersimpan di URL dan pratinjau pesan selalu sama dengan yang dikirim. Admin boleh mengirim berkali-kali: setiap kirim menjadi pesan baru dan tercatat di riwayat publikasi dengan tautan **Kirim lagi**.
+- **Ubah dari daftar.** Admin melihat tombol **Ubah** pada setiap agenda yang masih terjadwal, di tabel desktop maupun daftar HP.
 - **Tautan lampiran.** Satu tautan membuka satu lampiran tanpa login. Admin dapat menyalin dan menonaktifkannya. Tautan nonaktif menampilkan halaman penjelasan, bukan galat teknis.
 
 ## Aksesibilitas
