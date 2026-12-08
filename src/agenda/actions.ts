@@ -2,6 +2,7 @@
 
 import { randomUUID } from "node:crypto";
 import { and, eq, sql } from "drizzle-orm";
+import { revalidatePath } from "next/cache";
 import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
 import { adminWorkspace, workspace } from "@/auth/server";
@@ -66,7 +67,7 @@ export async function saveActivity(slug: string, target: { type: "agenda"; id?: 
   const database = db();
 
   if (target.id) {
-    const editable = and(eq(agendas.id, target.id), eq(agendas.unitId, unit.id), eq(agendas.status, "terjadwal"));
+    const editable = and(eq(agendas.id, target.id), eq(agendas.unitId, unit.id));
     const update = database.update(agendas).set({ ...values, eventDate, updatedAt: new Date() })
       .where(editable)
       .returning({ id: agendas.id });
@@ -97,16 +98,47 @@ async function createAgendas(base: string, entries: (typeof agendas.$inferInsert
   return redirect(created.length === 1 ? `${base}/${created[0].id}` : `${base}?minggu=${eventDate}&disimpan=${created.length}`);
 }
 
-export async function changeStatus(slug: string, id: string, form: FormData) {
+async function updateStatus(slug: string, id: string, value: unknown) {
   const { unit } = await workspace(slug);
-  const status = z.enum(["batal", "terlaksana"]).safeParse(form.get("status"));
+  const status = z.enum(["batal", "terlaksana"]).safeParse(value);
   if (!status.success || !z.uuid().safeParse(id).success) notFound();
   if (unit.role !== "admin" && !(unit.role === "notulis" && status.data === "terlaksana")) notFound();
   const [updated] = await db().update(agendas).set({ status: status.data, updatedAt: new Date() })
     .where(and(eq(agendas.id, id), eq(agendas.unitId, unit.id), eq(agendas.status, "terjadwal")))
     .returning({ id: agendas.id });
   if (!updated) notFound();
-  redirect(`${agendaPath(slug)}/${updated.id}`);
+  return updated.id;
+}
+
+// Dari halaman detail: setelah berubah, pengguna tetap di detail agenda.
+export async function changeStatus(slug: string, id: string, form: FormData) {
+  redirect(`${agendaPath(slug)}/${await updateStatus(slug, id, form.get("status"))}`);
+}
+
+// Dari daftar agenda: daftar dimuat ulang di tempat dengan filter dan halaman yang sama.
+export async function setAgendaStatus(slug: string, id: string, status: "terlaksana" | "batal") {
+  await updateStatus(slug, id, status);
+  revalidatePath(agendaPath(slug));
+}
+
+async function removeAgenda(slug: string, id: string) {
+  const { unit } = await adminWorkspace(slug);
+  if (!z.uuid().safeParse(id).success) notFound();
+  // Hasil, tindak lanjut, dan tautan lampiran ikut terhapus lewat cascade. Issue di Jira tidak disentuh.
+  const [removed] = await db().delete(agendas).where(and(eq(agendas.id, id), eq(agendas.unitId, unit.id))).returning({ id: agendas.id });
+  if (!removed) notFound();
+}
+
+// Dari detail agenda: kembali ke daftar dengan pemberitahuan.
+export async function deleteAgenda(slug: string, id: string) {
+  await removeAgenda(slug, id);
+  redirect(`${agendaPath(slug)}?dihapus=1`);
+}
+
+// Dari daftar agenda: daftar dimuat ulang di tempat dengan filter dan halaman yang sama.
+export async function deleteAgendaInList(slug: string, id: string) {
+  await removeAgenda(slug, id);
+  revalidatePath(agendaPath(slug));
 }
 
 export async function saveLocation(slug: string, _state: FormState, form: FormData): Promise<FormState> {

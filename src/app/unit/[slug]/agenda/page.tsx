@@ -1,9 +1,11 @@
 import Link from "next/link";
-import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, MapPin, Pencil, Plus, Send, Video } from "lucide-react";
+import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Eye, MapPin, Pencil, Plus, Send, Video } from "lucide-react";
 import { workspace } from "@/auth/server";
 import { agendaPath, listAgendas, statusLabels, type AgendaStatus } from "@/agenda/data";
 import { formattedDate, formattedShortDate, formattedTime, formattedWeek, shiftDate, today, week } from "@/agenda/dates";
 import { AgendaTabs, Status, TabbedPageHeader } from "@/agenda/ui";
+import { DeleteAgendaButton } from "@/agenda/delete-agenda-button";
+import { StatusSelect } from "@/agenda/status-select";
 import { activityLocation } from "@/agenda/validation";
 import { Pagination } from "@/ui/pagination";
 
@@ -30,7 +32,7 @@ export default async function AgendaList({ params, searchParams }: PageProps<"/u
   const currentDay = today();
   const createDate = currentDay >= start && currentDay <= end ? currentDay : start;
   const isAdmin = unit.role === "admin";
-  const editable = (agenda: { status: AgendaStatus }) => isAdmin && agenda.status === "terjadwal";
+  const canComplete = isAdmin || unit.role === "notulis";
   const create = isAdmin && <Link className="button primary" href={`${base}/baru?tanggal=${createDate}`}><Plus size={16} />Buat agenda</Link>;
   const saved = typeof search.disimpan === "string" ? Number(search.disimpan) : 0;
 
@@ -57,13 +59,17 @@ export default async function AgendaList({ params, searchParams }: PageProps<"/u
       </details>
       {isAdmin && <Link className="button primary publication-link" href={base + "/kirim-telegram"}><Send size={16} />Kirim ke Grup Telegram</Link>}
     </div>
+    {search.dihapus === "1" && <p className="notice" role="status">Agenda dihapus.</p>}
     {Number.isInteger(saved) && saved >= 2 && saved <= 30 && <p className="notice" role="status">{saved} agenda berhasil disimpan. Gunakan pilihan minggu untuk melihat tanggal lainnya.</p>}
     {entries.length ? <>
-      {!groupedView && <div className="table-wrap desktop-list"><table className={`agenda-table${isAdmin ? " has-actions" : ""}`}><thead><tr><th>Kegiatan</th><th>Tanggal</th><th>Waktu (WIB)</th><th>Lokasi</th><th>Status</th>{isAdmin && <th>Aksi</th>}</tr></thead>
+      {!groupedView && <div className="table-wrap desktop-list"><table className="agenda-table"><thead><tr><th>Kegiatan</th><th>Tanggal</th><th>Waktu (WIB)</th><th>Lokasi</th><th>Status</th><th>Aksi</th></tr></thead>
         <tbody>{entries.map(({ agenda, location }) => <tr key={agenda.id}>
           <th scope="row"><Link href={`${base}/${agenda.id}`}>{agenda.title}</Link></th><td>{formattedShortDate(agenda.eventDate)}</td>
-          <td>{formattedTime(agenda.startTime, agenda.endTime, false)}</td><td>{location?.name ?? activityLocation(agenda.meetingUrl)}</td><td><Status value={agenda.status} /></td>
-          {isAdmin && <td>{editable(agenda) && <Link className="button" href={`${base}/${agenda.id}/edit`}><Pencil size={14} />Ubah</Link>}</td>}
+          <td>{formattedTime(agenda.startTime, agenda.endTime, false)}</td><td>{location?.name ?? activityLocation(agenda.meetingUrl)}</td>
+          <td>{agenda.status === "terjadwal" && canComplete ? <StatusSelect slug={slug} id={agenda.id} title={agenda.title} canCancel={isAdmin} /> : <Status value={agenda.status} />}</td>
+          <td><div className="row-actions"><Link className="button" href={`${base}/${agenda.id}`}><Eye size={14} />Detail</Link>
+            {isAdmin && <><Link className="button" href={`${base}/${agenda.id}/edit`}><Pencil size={14} />Ubah</Link>
+              <DeleteAgendaButton compact slug={slug} id={agenda.id} title={agenda.title} /></>}</div></td>
         </tr>)}</tbody></table></div>}
       <div className={`mobile-list panel${groupedView ? " show-grouped" : ""}`}>{Object.entries(grouped).map(([day, rows]) => <section className="mobile-day" key={day}>
         <h2>{formattedDate(day)}</h2>{rows?.map(({ agenda, location }) => <div className="mobile-item" key={agenda.id}>
@@ -72,7 +78,7 @@ export default async function AgendaList({ params, searchParams }: PageProps<"/u
             <span><strong>{agenda.title}</strong><small>{formattedShortDate(day)} · {agenda.startTime ? `${agenda.startTime.slice(0, 5).replace(":", ".")} WIB` : "Seharian"} · {location?.name ?? activityLocation(agenda.meetingUrl)}</small></span>
             <ChevronRight size={16} />
           </Link>
-          {editable(agenda) && <Link className="icon-button" href={`${base}/${agenda.id}/edit`} aria-label={`Ubah ${agenda.title}`}><Pencil size={16} /></Link>}
+          {isAdmin && <Link className="icon-button" href={`${base}/${agenda.id}/edit`} aria-label={`Ubah ${agenda.title}`}><Pencil size={16} /></Link>}
         </div>)}</section>)}</div>
       <Pagination page={page} lastPage={lastPage} total={all.length} pageSize={pageSize} noun="agenda" href={(target) => url({ halaman: String(target) })} />
     </> : <section className="panel empty"><CalendarDays size={26} /><h2>Belum ada agenda {status ? "dengan status ini" : "minggu ini"}</h2>

@@ -10,7 +10,7 @@ export default async function EditAgenda({ params }: PageProps<"/unit/[slug]/age
   const { slug, id } = await params;
   const { unit } = await adminWorkspace(slug);
   const entry = await getAgenda(unit.id, id);
-  if (!entry || entry.agenda.status !== "terjadwal") notFound();
+  if (!entry) notFound();
   const [venues, directory, attachments] = await Promise.all([getLocations(unit.id), getParticipants(unit.id), listAttachments(unit.id, id)]);
   const base = agendaPath(slug);
   return <><div className="editor-title"><PageTitle title="Edit agenda" subtitle={entry.agenda.title} /></div>
