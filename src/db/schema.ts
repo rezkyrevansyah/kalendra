@@ -131,6 +131,27 @@ export const taskEvents = pgTable("task_events", {
   createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
 }, (table) => [index().on(table.taskId, table.createdAt)]);
 
+// Tindak lanjut agenda: catatan biasa atau issue Jira. Tabel tasks lama tetap ada sebagai arsip.
+export const agendaFollowUps = pgTable("agenda_follow_ups", {
+  id: uuid().defaultRandom().primaryKey(),
+  unitId: uuid().notNull(),
+  agendaId: uuid().notNull(),
+  kind: text().notNull(),
+  title: text().notNull(),
+  body: text().notNull().default(""),
+  assigneeName: text(),
+  issueKey: text(),
+  issueUrl: text(),
+  state: text().notNull().default("done"),
+  detail: text(),
+  createdBy: text().notNull(),
+  createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  index().on(table.agendaId, table.createdAt),
+  foreignKey({ columns: [table.agendaId, table.unitId], foreignColumns: [agendas.id, agendas.unitId] }).onDelete("cascade"),
+]);
+
 export const telegramGroups = pgTable("telegram_groups", {
   chatId: text().primaryKey(),
   unitId: uuid().notNull().references(() => units.id),
@@ -206,6 +227,11 @@ export const telegramTaskShares = pgTable("telegram_task_shares", {
 export const jiraConnections = pgTable("jira_connections", {
   unitId: uuid().primaryKey().references(() => units.id),
   authorizedBy: text(),
+  // Tujuan issue default, dipilih sekali di pengaturan Integrasi.
+  cloudId: text(),
+  boardId: integer(),
+  projectKey: text(),
+  issueTypeId: text(),
   secret: text().notNull(),
   updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   refreshingUntil: timestamp({ withTimezone: true }),
