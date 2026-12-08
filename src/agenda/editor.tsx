@@ -9,6 +9,7 @@ import { ActivityFields, activityValues, type ActivityDirectory, type ActivitySo
 import { AttachmentPicker, type EditorAttachment } from "./attachment-picker";
 import { formattedDate, formattedShortDate, isoDate, shiftDate, today, week } from "./dates";
 import { DatePicker } from "./date-picker";
+import { ConfirmDialog } from "@/ui/confirm-dialog";
 import { maxAgendaBatch } from "./validation";
 
 type Template = typeof templates.$inferSelect;
@@ -41,6 +42,7 @@ export function AgendaEditor({ save, templates, source, date, mode, cancelTo, at
   const [name, setName] = useState(mode === "template" ? source?.title ?? "" : "");
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [uploads, setUploads] = useState<number[]>([]);
+  const [templateChange, setTemplateChange] = useState<{ day: string; draft: Draft; entry?: Template }>();
   const nextId = useRef(1);
   const calendarButton = useRef<HTMLButtonElement>(null);
   const templateMode = mode === "template";
@@ -81,14 +83,19 @@ export function AgendaEditor({ save, templates, source, date, mode, cancelTo, at
     setDrafts((current) => ({ ...current, [day]: current[day].map((draft) => draft.id === id ? { ...draft, fields: values } : draft) }));
   }
 
-  function changeTemplate(day: string, draft: Draft, entry?: Template) {
-    if (hasDetails(draft.fields) && !window.confirm(entry ? "Ganti detail agenda ini dengan template?" : "Kosongkan detail agenda ini untuk diisi manual?")) return;
+  function applyTemplate(day: string, draft: Draft, entry?: Template) {
     setDrafts((current) => ({
       ...current,
       [day]: current[day].map((item) => item.id === draft.id
         ? { ...item, fields: activityValues(entry), templateId: entry?.id }
         : item),
     }));
+  }
+
+  // Detail yang sudah diisi tidak boleh tertimpa diam-diam, jadi minta konfirmasi lewat dialog.
+  function changeTemplate(day: string, draft: Draft, entry?: Template) {
+    if (hasDetails(draft.fields)) setTemplateChange({ day, draft, entry });
+    else applyTemplate(day, draft, entry);
   }
 
   function closeCalendar() {
@@ -180,6 +187,10 @@ export function AgendaEditor({ save, templates, source, date, mode, cancelTo, at
         {state?.error && <p className="form-error editor-error" role="alert">{state.error}</p>}
         <Link className="button" href={cancelTo}>Batal</Link>
         <button className="button primary" disabled={pending || uploading || (!templateMode && dates.length === 0)}><Check size={16} />{pending ? "Menyimpan…" : templateMode ? "Simpan template" : `Simpan ${creating && count > 1 ? `${count} ` : ""}agenda`}</button></div>
+      <ConfirmDialog open={!!templateChange} title={templateChange?.entry ? "Ganti detail dengan template?" : "Kosongkan detail agenda?"}
+        message={templateChange?.entry ? "Detail yang sudah diisi pada agenda ini akan diganti dengan isi template." : "Detail yang sudah diisi pada agenda ini akan dikosongkan untuk diisi manual."}
+        confirmLabel={templateChange?.entry ? "Ya, ganti" : "Ya, kosongkan"} tone="danger" onCancel={() => setTemplateChange(undefined)}
+        onConfirm={() => { if (templateChange) applyTemplate(templateChange.day, templateChange.draft, templateChange.entry); setTemplateChange(undefined); }} />
     </form>
   </>;
 }
