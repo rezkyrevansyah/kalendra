@@ -23,7 +23,7 @@ async function activityOptionsError(unitId: string, activities: Activity[]) {
   if (activities.some((activity) => activity.participantIds.some((id) => !participantIds.has(id)))) return "Peserta tidak tersedia di unit ini.";
 }
 
-export async function saveActivity(slug: string, target: { type: "agenda"; id?: string } | { type: "template" }, _state: FormState, form: FormData): Promise<FormState> {
+export async function saveActivity(slug: string, target: { type: "agenda"; id?: string } | { type: "template"; id?: string }, _state: FormState, form: FormData): Promise<FormState> {
   const { unit, user } = await adminWorkspace(slug);
   const base = agendaPath(slug);
   if (target.type === "agenda" && !target.id && form.has("agendaRow")) {
@@ -52,6 +52,13 @@ export async function saveActivity(slug: string, target: { type: "agenda"; id?: 
   if (target.type === "template") {
     const name = z.string().trim().min(1, "Nama template wajib diisi.").max(160).safeParse(form.get("templateName"));
     if (!name.success) return { error: name.error.issues[0].message };
+    if (target.id) {
+      if (!z.uuid().safeParse(target.id).success) notFound();
+      const [updated] = await db().update(templates).set({ ...values, name: name.data })
+        .where(and(eq(templates.id, target.id), eq(templates.unitId, unit.id))).returning({ id: templates.id });
+      if (!updated) notFound();
+      redirect(`${base}/template/${updated.id}`);
+    }
     await db().insert(templates).values({ ...values, name: name.data });
     redirect(`${base}/template`);
   }
@@ -139,6 +146,25 @@ export async function deleteAgenda(slug: string, id: string) {
 export async function deleteAgendaInList(slug: string, id: string) {
   await removeAgenda(slug, id);
   revalidatePath(agendaPath(slug));
+}
+
+async function removeTemplate(slug: string, id: string) {
+  const { unit } = await adminWorkspace(slug);
+  if (!z.uuid().safeParse(id).success) notFound();
+  const [removed] = await db().delete(templates).where(and(eq(templates.id, id), eq(templates.unitId, unit.id))).returning({ id: templates.id });
+  if (!removed) notFound();
+}
+
+// Dari detail template: kembali ke daftar dengan pemberitahuan.
+export async function deleteTemplate(slug: string, id: string) {
+  await removeTemplate(slug, id);
+  redirect(`${agendaPath(slug)}/template?dihapus=1`);
+}
+
+// Dari daftar template: daftar dimuat ulang di tempat dengan filter dan halaman yang sama.
+export async function deleteTemplateInList(slug: string, id: string) {
+  await removeTemplate(slug, id);
+  revalidatePath(`${agendaPath(slug)}/template`);
 }
 
 export async function saveLocation(slug: string, _state: FormState, form: FormData): Promise<FormState> {

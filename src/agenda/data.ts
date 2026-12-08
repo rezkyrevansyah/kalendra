@@ -25,6 +25,12 @@ export async function getAgenda(unitId: string, id: string) {
   return entry;
 }
 
+export async function getTemplate(unitId: string, id: string) {
+  if (!z.uuid().safeParse(id).success) return undefined;
+  const [entry] = await db().select().from(templates).where(and(eq(templates.unitId, unitId), eq(templates.id, id)));
+  return entry;
+}
+
 export function getLocations(unitId: string) {
   return db().select().from(locations).where(eq(locations.unitId, unitId)).orderBy(locations.name);
 }

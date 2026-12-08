@@ -168,3 +168,18 @@ a.detail-row:hover, .mobile-row:hover { color: var(--primary); }
 .dialog-header h2 { margin: 0 0 2px; font-size: 18px; }
 .dialog-header p { margin: 0; font-size: 13px; }
 .title-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+
+.pagination-info { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
+.pagination-info p { margin: 0; }
+.page-size { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; font-weight: 600; }
+.page-size .button { min-width: 42px; min-height: 36px; padding: 0 10px; }
+.page-size .button[aria-current="true"] { cursor: default; }
+@media (max-width: 760px) { .pagination-info { justify-content: center; } .page-size .button { min-height: 44px; } }
+
+.template-table .button { min-height: 34px; padding: 0 10px; }
+.template-table th:nth-child(1) { width: 20%; }
+.template-table th:nth-child(2) { width: 9%; }
+.template-table th:nth-child(3) { width: 10%; }
+.template-table th:nth-child(4) { width: 17%; }
+.template-table th:nth-child(5) { width: 17%; }
+@media (max-width: 760px) { .table-region .table-wrap table.template-table { min-width: 860px; } }

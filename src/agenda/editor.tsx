@@ -39,7 +39,7 @@ export function AgendaEditor({ save, templates, source, date, mode, cancelTo, at
   const [drafts, setDrafts] = useState<Record<string, Draft[]>>(() => ({
     [initialDate]: [{ id: 0, fields: activityValues(source), templateId: initialTemplate?.id }],
   }));
-  const [name, setName] = useState(mode === "template" ? source?.title ?? "" : "");
+  const [name, setName] = useState(mode === "template" ? (source && "name" in source && source.name) || source?.title || "" : "");
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [uploads, setUploads] = useState<number[]>([]);
   const [templateChange, setTemplateChange] = useState<{ day: string; draft: Draft; entry?: Template }>();
