@@ -177,11 +177,14 @@ export const telegramPublications = pgTable("telegram_publications", {
   unitId: uuid().notNull().references(() => units.id),
   chatId: text().notNull().references(() => telegramGroups.chatId),
   periodStart: date().notNull(),
+  periodEnd: date().notNull(),
+  // Kosong berarti semua tanggal pada rentang. Terisi berarti hanya tanggal-tanggal tersebut. Satu baris adalah satu pengiriman.
+  dates: date().array().notNull().default(sql`'{}'::date[]`),
   messageId: integer(),
   agendaIds: uuid().array().notNull().default(sql`'{}'::uuid[]`),
   state: text().notNull(),
   updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
-}, (table) => [unique().on(table.chatId, table.periodStart), index().on(table.unitId, table.periodStart)]);
+}, (table) => [index().on(table.unitId, table.periodStart)]);
 
 export const telegramAttempts = pgTable("telegram_attempts", {
   id: uuid().defaultRandom().primaryKey(),

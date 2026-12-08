@@ -4,13 +4,14 @@ import { CalendarPlus, Check, Copy, FileText, Link2, MapPin, Pencil, Send, Users
 import { workspace } from "@/auth/server";
 import { agendaPath, getAgenda, getParticipants } from "@/agenda/data";
 import { changeStatus } from "@/agenda/actions";
-import { formattedDate, formattedTime, week } from "@/agenda/dates";
+import { formattedDate, formattedTime } from "@/agenda/dates";
 import { activityLocation, mapsLink } from "@/agenda/validation";
 import { DetailRow, PageTitle, Status } from "@/agenda/ui";
 import { listAttachments } from "@/agenda/attachments";
 import { attachmentDescription } from "@/agenda/attachment-info";
 import { db } from "@/db/client";
 import { telegramPublications } from "@/db/schema";
+import { selectionQuery } from "@/telegram/selection";
 import { and, desc, eq, sql } from "drizzle-orm";
 
 export default async function AgendaDetail({ params }: PageProps<"/unit/[slug]/agenda/[id]">) {
@@ -32,9 +33,9 @@ export default async function AgendaDetail({ params }: PageProps<"/unit/[slug]/a
     eq(telegramPublications.unitId, unit.id), sql`${id}::uuid = any(${telegramPublications.agendaIds})`,
   )).orderBy(desc(telegramPublications.updatedAt)) : [];
   const last = publications[0];
-  const publishQuery = new URLSearchParams({ minggu: last?.periodStart ?? week(agenda.eventDate).start,
-    ...(last ? { grup: last.chatId, revisi: "1", ...(last.state === "missing" ? { baru: "1" } : {}) } : {}),
-  });
+  // Kirim hanya tanggal agenda ini. Grup dari pengiriman terakhir terpilih lebih dulu.
+  const publishQuery = selectionQuery({ start: agenda.eventDate, end: agenda.eventDate, dates: [agenda.eventDate] });
+  if (last) publishQuery.set("grup", last.chatId);
   const calendarPath = `${base}/${id}/kalender`;
   const venueUrl = location && mapsLink(location.name, location.address, location.mapsUrl);
   const attachmentRows = attachments.map(({ id: fileId, name, size, shareToken }) =>
@@ -75,7 +76,7 @@ export default async function AgendaDetail({ params }: PageProps<"/unit/[slug]/a
           <Link className="button" href={`${base}/template/baru?agenda=${id}`}>Jadikan template</Link>
         </section>}
         {isAdmin && <section className="panel form-stack editor-aside"><DetailRow title="Publikasi Telegram" description={last ? "Pernah dipublikasikan" : "Belum dipublikasikan"} icon={<Send size={17} />} />
-          <Link className="button" href={base + "/preview-telegram?" + publishQuery}><Send size={16} />{last ? "Perbarui di Telegram" : "Preview Telegram"}</Link>
+          <Link className="button" href={base + "/kirim-telegram?" + publishQuery}><Send size={16} />{last ? "Kirim lagi ke Telegram" : "Kirim ke Grup Telegram"}</Link>
           <Link className="button" href={`${base}/${id}/lampiran`}><Link2 size={16} />Kelola link lampiran</Link></section>}
       </aside>
     </div>

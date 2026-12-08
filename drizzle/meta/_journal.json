@@ -50,6 +50,20 @@
       "when": 1796690832606,
       "tag": "0006_telegram_private_chat",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796713671438,
+      "tag": "0007_publication_date_selection",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796714680967,
+      "tag": "0008_publication_allow_resend",
+      "breakpoints": true
     }
   ]
 }

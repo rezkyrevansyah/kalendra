@@ -1,0 +1,1 @@
+ALTER TABLE "telegram_publications" DROP CONSTRAINT "telegram_publications_chatId_periodStart_periodEnd_dates_unique";
