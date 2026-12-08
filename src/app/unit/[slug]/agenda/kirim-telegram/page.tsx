@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { adminWorkspace } from "@/auth/server";
-import { agendaPath, listAgendas, statusLabels } from "@/agenda/data";
-import { formattedDate } from "@/agenda/dates";
+import { agendaPath, listAgendas } from "@/agenda/data";
 import { PageTitle } from "@/agenda/ui";
 import { ActionForm } from "@/ui/action-form";
 import { publishAgenda } from "@/telegram/actions";
@@ -30,6 +29,7 @@ export default async function SendToTelegram({ params, searchParams }: PageProps
   const group = typeof query.grup === "string" ? query.grup : undefined;
   const selected = groups.find((entry) => entry.chatId === group) ?? (groups.length === 1 ? groups[0] : undefined);
   const nothingPicked = selection.mode === "satuan" && !selection.dates.length;
+  const previewHtml = preview.content.replaceAll("<a href=", '<a target="_blank" rel="noreferrer" href=');
 
   return <>
     <PageTitle title="Kirim ke Grup Telegram" subtitle="Pilih tanggal agenda, periksa pratinjau, lalu kirim ke grup." />
@@ -37,20 +37,15 @@ export default async function SendToTelegram({ params, searchParams }: PageProps
       <div className="editor-main">
         <SelectionPanel path={path} selection={requested} days={days} chosen={chosen} group={group} />
         <section className="panel detail-panel publication-preview" aria-labelledby="judul-pratinjau"><h2 id="judul-pratinjau">Pratinjau pesan</h2>
-          <div className="telegram-message"><small>Kalendra Bot</small><h2>{preview.header}</h2>
-            {Object.entries(preview.days).map(([day, rows]) => <section key={day}>
-              <h3>{formattedDate(day)}</h3>
-              {rows?.map((row) => <p key={row.id}>{row.time} · {row.title} · {row.location} · {statusLabels[row.status]}<br />
-                <Link className="text-link" href={row.href}>Detail agenda</Link>
-                {row.attachments.map((file) => <span key={file.href}> · <Link className="text-link" href={file.href}>{file.name}</Link></span>)}
-              </p>)}
-            </section>)}
-            {!preview.agendaIds.length && <p>{nothingPicked ? "Belum ada tanggal yang dipilih." : "Tidak ada agenda pada pilihan ini."}</p>}
+          {/* Isi dibuat oleh agendaMessage, yang meng-escape semua teks dinamis dan hanya memakai tag b, i, dan a. */}
+          <div className="telegram-message"><small>Kalendra Bot</small>
+            <div className="telegram-body" dangerouslySetInnerHTML={{ __html: previewHtml }} />
+            {nothingPicked && <p className="muted">Belum ada tanggal yang dipilih.</p>}
           </div>
         </section>
       </div>
       <section className="panel detail-panel form-stack publication-target"><h2>Tujuan pengiriman</h2>
-        <p className="muted">{preview.agendaIds.length} agenda dari {Object.keys(preview.days).length} hari akan dikirim sebagai satu pesan baru. Kamu bisa mengirim lagi kapan saja.</p>
+        <p className="muted">{preview.agendaIds.length} agenda dari {preview.dayCount} hari akan dikirim sebagai satu pesan baru. Kamu bisa mengirim lagi kapan saja.</p>
         {preview.tooLong && <p className="error" role="alert">Pesan melebihi batas 4.096 karakter Telegram. Kecilkan rentang atau pilih tanggal tertentu.</p>}
         {groups.length ? <ActionForm label="Kirim ke Telegram" action={publishAgenda.bind(null, slug)}>
           <input type="hidden" name="version" value={preview.version} />

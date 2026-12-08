@@ -3,13 +3,13 @@ import "server-only";
 import { createHash, randomUUID } from "node:crypto";
 import { and, desc, eq } from "drizzle-orm";
 import { listAttachments } from "@/agenda/attachments";
-import { listAgendas, statusLabels } from "@/agenda/data";
-import { formattedDate, formattedTime, formattedWeek } from "@/agenda/dates";
+import { listAgendas } from "@/agenda/data";
 import { activityLocation } from "@/agenda/validation";
 import { db } from "@/db/client";
 import { telegramAttempts, telegramGroups, telegramPublications } from "@/db/schema";
 import { appOrigin } from "@/ui/app-origin";
 import { telegram, TelegramError, type TelegramMessage } from "./client";
+import { agendaMessage, telegramLength, type MessageItem } from "./message";
 import { effectiveSelection, type PublicationSelection } from "./selection";
 
 export const telegramLimit = 4096;
@@ -18,40 +18,26 @@ export const publicationLabels: Record<string, string> = {
   pending: "Diproses", sent: "Terkirim", failed: "Gagal", missing: "Pesan tidak tersedia", unknown: "Perlu diperiksa",
 };
 
-const entities: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };
-export const telegramText = (value: string) => value.replace(/[&<>"]/g, (character) => entities[character]);
-
-export function telegramLength(content: string) {
-  return content.replace(/<[^>]*>/g, "").replace(/&(?:amp|lt|gt|quot);/g, "x").length;
-}
-
 export async function publicationPreview(unit: { id: string; slug: string; name: string }, selection: PublicationSelection) {
   const period = effectiveSelection(selection);
   const picked = selection.mode === "satuan" ? new Set(period.dates) : undefined;
   const entries = picked && !picked.size ? [] : (await listAgendas(unit.id, { start: period.start, end: period.end, q: "" }))
     .filter(({ agenda }) => !picked || picked.has(agenda.eventDate));
   const origin = appOrigin();
-  const days = Object.groupBy(await Promise.all(entries.map(async ({ agenda, location }) => ({
+  const items: MessageItem[] = await Promise.all(entries.map(async ({ agenda, location }) => ({
     id: agenda.id, title: agenda.title, date: agenda.eventDate, status: agenda.status,
-    time: formattedTime(agenda.startTime, agenda.endTime),
-    location: location?.name ?? activityLocation(agenda.meetingUrl),
+    startTime: agenda.startTime, endTime: agenda.endTime,
+    location: location ? { kind: "place", text: location.name } : { kind: "online", text: activityLocation(agenda.meetingUrl) },
     href: origin + "/unit/" + unit.slug + "/agenda/" + agenda.id,
     attachments: (await listAttachments(unit.id, agenda.id)).flatMap(({ name, shareToken }) =>
       shareToken ? [{ name, href: origin + "/lampiran/" + shareToken }] : []),
-  }))), (entry) => entry.date);
-  const header = "Agenda " + unit.name + " · " + formattedWeek(period.start, period.end);
-  const heading = (value: string) => "<b>" + telegramText(value) + "</b>";
-  const link = (href: string, name: string) => '<a href="' + telegramText(href) + '">' + telegramText(name) + "</a>";
-  const sections = Object.entries(days).map(([date, rows]) => [
-    heading(formattedDate(date)),
-    ...(rows ?? []).map((row) => {
-      const text = row.time + " · " + row.title + " · " + row.location + " · " + statusLabels[row.status];
-      return telegramText(text) + "\n" + [link(row.href, "Detail agenda"), ...row.attachments.map((file) => link(file.href, file.name))].join(" · ");
-    }),
-  ].join("\n"));
-  const content = [heading(header), ...sections.length ? sections : ["Tidak ada agenda pada periode ini."]].join("\n\n");
+  })));
+  const content = agendaMessage({ unitName: unit.name, start: period.start, end: period.end, items });
   const version = createHash("sha256").update(content).digest("hex");
-  return { header, days, content, version, period, agendaIds: entries.map(({ agenda }) => agenda.id), tooLong: telegramLength(content) > telegramLimit };
+  return {
+    content, version, period, agendaIds: items.map(({ id }) => id), dayCount: new Set(items.map(({ date }) => date)).size,
+    tooLong: telegramLength(content) > telegramLimit,
+  };
 }
 
 export function listTelegramGroups(unitId: string) {

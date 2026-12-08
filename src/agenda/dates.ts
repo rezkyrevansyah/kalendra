@@ -4,6 +4,7 @@ const withYear = new Intl.DateTimeFormat("id-ID", { timeZone: "UTC", day: "numer
 const shortWeekday = new Intl.DateTimeFormat("id-ID", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" });
 const complete = new Intl.DateTimeFormat("id-ID", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long", year: "numeric" });
 const monthName = new Intl.DateTimeFormat("id-ID", { timeZone: "UTC", month: "long", year: "numeric" });
+const longMonth = new Intl.DateTimeFormat("id-ID", { timeZone: "UTC", month: "long" });
 
 export function today() {
   return new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Jakarta" }).format(new Date());
@@ -39,6 +40,16 @@ export function formattedShortDate(value: string) {
 export function formattedWeek(start: string, end: string) {
   const left = start.slice(0, 7) === end.slice(0, 7) ? start.slice(8).replace(/^0/, "") : concise.format(new Date(`${start}T00:00:00Z`));
   return `${left}–${withYear.format(new Date(`${end}T00:00:00Z`))}`;
+}
+
+/** Rentang tanggal dengan nama bulan penuh, misalnya "7–13 Desember 2026" atau "28 Desember 2026–3 Januari 2027". */
+export function formattedLongRange(start: string, end: string) {
+  const part = (value: string) => ({ year: value.slice(0, 4), month: longMonth.format(new Date(`${value}T00:00:00Z`)), day: String(Number(value.slice(8))) });
+  const [from, to] = [part(start), part(end)];
+  if (start === end) return `${to.day} ${to.month} ${to.year}`;
+  if (from.year !== to.year) return `${from.day} ${from.month} ${from.year}–${to.day} ${to.month} ${to.year}`;
+  if (from.month !== to.month) return `${from.day} ${from.month}–${to.day} ${to.month} ${to.year}`;
+  return `${from.day}–${to.day} ${to.month} ${to.year}`;
 }
 
 export function formattedTime(start: string | null, end: string | null, includeZone = true) {

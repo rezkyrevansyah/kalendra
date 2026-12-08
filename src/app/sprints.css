@@ -18,10 +18,8 @@
 .day-options small { color: var(--muted); font-weight: 500; }
 .telegram-message { width: min(100%, 590px); padding: 22px; background: var(--white); border-radius: 12px; overflow-wrap: anywhere; }
 .telegram-message > small { color: var(--primary); font-weight: 700; }
-.telegram-message > h2 { margin: 8px 0 14px; }
-.telegram-message section { border-top: 1px solid var(--line); padding: 10px 0; }
-.telegram-message h3 { margin: 0 0 8px; font-size: 14px; }
-.telegram-message p + p { margin-top: 8px; }
+.telegram-body { margin-top: 10px; font-size: 14px; line-height: 1.55; white-space: pre-wrap; }
+.telegram-body a { color: var(--primary); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
 .form-stack textarea { width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; color: var(--ink); background: var(--white); font: inherit; resize: vertical; }
 .form-stack .check-line { display: flex; flex-direction: row; align-items: center; gap: 8px; }
 .check-line input { min-height: 0; width: auto; }
