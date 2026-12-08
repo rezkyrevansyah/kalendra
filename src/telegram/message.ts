@@ -17,7 +17,6 @@ export type MessageItem = {
 const entities: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };
 const escape = (value: string) => value.replace(/[&<>"]/g, (character) => entities[character]);
 const bold = (value: string) => "<b>" + escape(value) + "</b>";
-const link = (href: string, name: string) => '<a href="' + escape(href) + '">' + escape(name) + "</a>";
 
 const hourClocks = ["🕛", "🕐", "🕑", "🕒", "🕓", "🕔", "🕕", "🕖", "🕗", "🕘", "🕙", "🕚"];
 const halfClocks = ["🕧", "🕜", "🕝", "🕞", "🕟", "🕠", "🕡", "🕢", "🕣", "🕤", "🕥", "🕦"];
@@ -46,8 +45,10 @@ function itemBlock(item: MessageItem) {
     (item.location.kind === "place" ? "📍 " : "💻 ") + escape(item.location.text),
     ...(statusLines[item.status] ? [statusLines[item.status]!] : []),
     "",
-    "↗ " + link(item.href, "Lihat detail agenda"),
-    ...item.attachments.map((file) => "📎 " + link(file.href, file.name)),
+    // URL polos: Telegram menjadikannya tautan yang bisa dipencet, sedangkan teks bertautan tidak selalu bisa.
+    "↗ Lihat detail agenda:",
+    escape(item.href),
+    ...item.attachments.flatMap((file) => ["", "📎 " + escape(file.name), escape(file.href)]),
   ].join("\n");
 }
 
