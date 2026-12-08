@@ -1,0 +1,1 @@
+ALTER TABLE "agenda_templates" ADD COLUMN "name" text;

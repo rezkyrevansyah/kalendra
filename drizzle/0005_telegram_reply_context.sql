@@ -1,0 +1,1 @@
+ALTER TABLE "telegram_prompts" ADD COLUMN "messageId" integer;

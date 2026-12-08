@@ -1,0 +1,55 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1796529012513,
+      "tag": "0000_sprint_1_agenda",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796530794180,
+      "tag": "0001_template_display_name",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796563973791,
+      "tag": "0002_agenda_attachments",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796642724034,
+      "tag": "0003_ddit_publication_results_tasks",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796643430479,
+      "tag": "0004_telegram_pairing_jira_refresh",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796643938021,
+      "tag": "0005_telegram_reply_context",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796690832606,
+      "tag": "0006_telegram_private_chat",
+      "breakpoints": true
+    }
+  ]
+}

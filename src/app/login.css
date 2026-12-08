@@ -1,0 +1,37 @@
+.login { min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 552fr) minmax(0, 808fr); background: var(--white); }
+.login-brand { display: grid; grid-template-rows: minmax(0, 1fr) 54px; padding: 56px clamp(32px, 4.56vw, 62px); background: var(--soft); color: var(--dark); }
+.login-product { display: grid; gap: 12px; align-content: center; }
+.login-mark img { display: block; }
+.wordmark { font-size: clamp(52px, 5.3vw, 72px); font-weight: 800; line-height: 1.125; letter-spacing: -.045em; }
+.brand-description { color: var(--primary); font-size: 19px; font-weight: 700; }
+.brand-partner { display: flex; gap: 10px; align-items: center; color: var(--primary); font-size: 13px; font-weight: 800; }
+.brand-footer { padding-top: 10px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; font-weight: 600; }
+.login-main { display: grid; place-items: center; padding: 24px; }
+.login-card { width: min(100%, 390px); display: grid; gap: 18px; }
+.login-card h1 { font-size: 32px; line-height: 46px; }
+.login-card > p { color: var(--muted); }
+.login-card .form-stack { gap: 18px; }
+.login-card > small { font-size: 13px; font-weight: 600; }
+.mobile-login-brand { display: none; }
+.password-field { display: grid; gap: 7px; }
+.password-control { position: relative; }
+.password-control > input[name="password"] { padding-inline-end: 58px; }
+.password-control input::-ms-reveal { display: none; }
+.password-control button {
+  position: absolute; inset-block: 0; inset-inline-end: 4px;
+  display: grid; place-items: center; width: 44px; padding: 0;
+  border: 0; border-radius: 8px; background: transparent; color: var(--muted);
+}
+.password-control button:hover { color: var(--primary); }
+.password-control button:focus-visible { outline-offset: -4px; }
+
+@media (max-width: 760px) {
+  .login { display: block; }
+  .login-brand { display: none; }
+  .login-main { place-items: start center; }
+  .login-card, .login-card .form-stack, .mobile-login-brand { display: grid; gap: 20px; }
+  .login-card h1 { font-size: 29px; line-height: 42px; }
+  .mobile-login-brand .brand-description { font-size: 13px; }
+  .mobile-login-brand .brand-partner { gap: 12px; color: var(--muted); font-size: 11px; }
+  .login-card > small { font-size: 14px; font-weight: 500; }
+}
