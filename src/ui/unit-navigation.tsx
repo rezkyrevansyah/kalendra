@@ -2,13 +2,11 @@
 
 import Link from "next/link";
 import { useSelectedLayoutSegment } from "next/navigation";
-import { CalendarDays, ChartNoAxesColumn, ChevronRight, LayoutDashboard, ListChecks, Menu, NotebookPen, Settings } from "lucide-react";
+import { CalendarDays, ChartNoAxesColumn, ChevronRight, LayoutDashboard, Menu, Settings } from "lucide-react";
 
 const links = [
   { label: "Ringkasan", route: "ringkasan", icon: LayoutDashboard },
   { label: "Agenda", route: "agenda", icon: CalendarDays },
-  { label: "Hasil kegiatan", route: "hasil", icon: NotebookPen },
-  { label: "Tindak lanjut", route: "tindak-lanjut", icon: ListChecks },
   { label: "Rekap", route: "rekap", icon: ChartNoAxesColumn },
   { label: "Pengaturan", route: "pengaturan", icon: Settings },
 ];

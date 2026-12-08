@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarDays, CircleCheck, Clock, NotebookPen } from "lucide-react";
+import { CalendarDays, ListChecks, NotebookPen, SquareKanban } from "lucide-react";
 import { workspace } from "@/auth/server";
 import { PageTitle } from "@/agenda/ui";
 import { statusLabels } from "@/agenda/data";
@@ -20,11 +20,11 @@ export default async function Report({ params, searchParams }: PageProps<"/unit/
   const metrics = [
     { label: "Total agenda", value: data.total, caption: data.groups.terjadwal + " terjadwal · " + data.groups.terlaksana + " terlaksana · " + data.groups.batal + " batal", icon: CalendarDays },
     { label: "Hasil tercatat", value: data.recorded + "/" + data.groups.terlaksana, caption: "Dari agenda terlaksana", icon: NotebookPen },
-    { label: "Tugas selesai", value: data.completed + "/" + data.tasks, caption: "Terkait agenda periode ini", icon: CircleCheck },
-    { label: "Lewat tenggat", value: data.overdue.length, caption: "Belum selesai", icon: Clock },
+    { label: "Tindak lanjut", value: data.followUps.notes + data.followUps.issues, caption: data.followUps.notes + " catatan · " + data.followUps.issues + " issue Jira", icon: ListChecks },
+    { label: "Issue Jira", value: data.followUps.issues, caption: "Dibuat dari detail agenda", icon: SquareKanban },
   ];
   return <>
-    <PageTitle title="Rekap periode" subtitle="Lihat pelaksanaan kegiatan dan progres tugas." />
+    <PageTitle title="Rekap periode" subtitle="Lihat pelaksanaan kegiatan, hasil, dan tindak lanjutnya." />
     <form className="filter-row" action={base + "/rekap"}>
       <label>Mulai<input name="mulai" type="date" required defaultValue={start} /></label>
       <label>Sampai<input name="sampai" type="date" required defaultValue={end} /></label>
@@ -46,11 +46,8 @@ export default async function Report({ params, searchParams }: PageProps<"/unit/
       </section>
       <section className="panel detail-panel form-stack">
         <h2>Hasil belum dicatat ({data.missing.length})</h2>
-        {data.missing.slice(0, 5).map(({ agenda }) => <Link key={agenda.id} className="text-link" href={base + "/hasil/" + agenda.id}>{agenda.title}</Link>)}
-        {data.missing.length > 0 && <Link className="button" href={base + "/hasil?" + periodQuery}>Lihat hasil belum dicatat</Link>}
-        <h2>Tugas lewat tenggat ({data.overdue.length})</h2>
-        {data.overdue.slice(0, 5).map(({ task }) => <Link key={task.id} className="text-link" href={base + "/tindak-lanjut/" + task.id}>{task.title}</Link>)}
-        <Link className="button" href={base + "/tindak-lanjut?tampilan=lewat&" + periodQuery}>Lihat tugas lewat tenggat</Link>
+        {data.missing.slice(0, 8).map(({ agenda }) => <Link key={agenda.id} className="text-link" href={base + "/agenda/" + agenda.id}>{agenda.title}</Link>)}
+        {!data.missing.length && <p className="muted">Semua agenda terlaksana sudah punya hasil.</p>}
       </section>
     </div>
   </>;

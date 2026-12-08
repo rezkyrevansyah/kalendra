@@ -5,14 +5,12 @@ import { formattedDate, formattedTime, shiftDate, today, week } from "@/agenda/d
 import { appOrigin } from "@/ui/app-origin";
 import { telegram, type TelegramMessage, type TelegramUpdate } from "./client";
 import { interpretChat } from "./chat-gemini";
-import { backlog, commands, issueKey, parseCommand, period, status, type ChatIntent } from "./chat-intent";
+import { backlog, commands, issueKey, parseCommand, period, type ChatIntent } from "./chat-intent";
 import { showJira } from "./chat-jira";
-import { accountUrl, button, cancelChatActions, chatMember, chatReply, linkButton, menuButton, shortText, type ChatMember } from "./chat-session";
-import { chooseStatus, confirmTask, receiveStatusNote, selectTask, showTasks, validTaskChoice } from "./chat-tasks";
+import { accountUrl, button, chatMember, chatReply, linkButton, menuButton, shortText, type ChatMember } from "./chat-session";
 
 const keyboard = [
-  [button("Lihat agenda", "chat:agenda"), button("Tugas saya", "chat:tugas")],
-  [button("Lihat backlog Jira", "chat:backlog:all"), button("Ubah status tugas", "chat:status")],
+  [button("Lihat agenda", "chat:agenda"), button("Lihat backlog Jira", "chat:backlog:all")],
   [button("Bantuan", "chat:bantuan")],
 ];
 const agendaButtons = [
@@ -25,10 +23,10 @@ const help = commands.map(({ command, description }) => "/" + command + " · " +
 export async function showChatMenu(chatId: string, member: ChatMember | undefined, edit?: number) {
   if (!member) {
     const url = accountUrl();
-    return chatReply(chatId, "Hubungkan akun Kalendra untuk melihat agenda dan tugas DDIT." + (url.startsWith("https:") ? "" : "\n" + url),
+    return chatReply(chatId, "Hubungkan akun Kalendra untuk melihat agenda dan backlog DDIT." + (url.startsWith("https:") ? "" : "\n" + url),
       [[linkButton("Hubungkan akun Kalendra", url)]], edit);
   }
-  return chatReply(chatId, "Halo. Saya bisa menampilkan agenda DDIT, membaca backlog Jira, dan membantu memperbarui status tugas Kalendra. Pilih menu atau ketik pertanyaan.", keyboard, edit);
+  return chatReply(chatId, "Halo. Saya bisa menampilkan agenda DDIT dan membaca backlog Jira. Pilih menu atau ketik pertanyaan.", keyboard, edit);
 }
 
 async function answerIntent(member: ChatMember, chatId: string, intent: ChatIntent, edit?: number) {
@@ -46,8 +44,6 @@ async function answerIntent(member: ChatMember, chatId: string, intent: ChatInte
       const caption = { "hari-ini": "Agenda DDIT hari ini", besok: "Agenda DDIT besok", "minggu-ini": "Agenda DDIT minggu ini" }[intent.period];
       return chatReply(chatId, caption + "\n\n" + (lines.length ? lines.join("\n\n") : "Tidak ada agenda terjadwal."), agendaButtons, edit);
     }
-    case "tugas": return showTasks(member, chatId);
-    case "status": return selectTask(member, chatId, intent.task, intent.to, edit);
     case "backlog": return showJira(member, chatId, { filter: intent.filter }, edit);
     case "jira": return showJira(member, chatId, { key: intent.key }, edit);
     case "bantuan": return chatReply(chatId, help, keyboard, edit);
@@ -61,44 +57,25 @@ export async function privateChatMessage(message: TelegramMessage) {
   const text = message.text?.trim();
   const command = text?.startsWith("/") ? parseCommand(text) : undefined;
   if (command?.name === "start") return showChatMenu(chatId, member);
-  if (command?.name === "batal") {
-    const cancelled = await cancelChatActions(chatId);
-    return chatReply(chatId, cancelled ? "Perubahan dibatalkan." : "Tidak ada perubahan yang menunggu konfirmasi.", [[menuButton]]);
-  }
   if (command?.name === "jira-help") return chatReply(chatId, "Sertakan nomor issue, misalnya /jira KUJ-1.", [[menuButton]]);
   if (command) return answerIntent(member, chatId, command);
-  if (!text?.startsWith("/") && await receiveStatusNote(member, chatId, message)) return;
   if (!text) return chatReply(chatId, "Ketik pertanyaan atau pilih menu di bawah.", keyboard);
   const intent = !text.startsWith("/") ? await interpretChat(text) : undefined;
   if (intent) return answerIntent(member, chatId, intent);
   return chatReply(chatId, "Coba “Agenda besok” atau pilih salah satu menu.", keyboard);
 }
 
-export async function privateChatCallback(updateId: number, callback: NonNullable<TelegramUpdate["callback_query"]>, message: TelegramMessage) {
+export async function privateChatCallback(callback: NonNullable<TelegramUpdate["callback_query"]>, message: TelegramMessage) {
   const chatId = String(message.chat.id);
-  const [prefix, action, argument, target] = (callback.data ?? "").split(":");
+  const [prefix, action, argument] = (callback.data ?? "").split(":");
   const echo = (text?: string) => telegram("answerCallbackQuery", { callback_query_id: callback.id, ...(text ? { text } : {}) }).catch(() => undefined);
   if (prefix !== "chat") { await echo("Tombol sudah tidak tersedia."); return; }
   const member = await chatMember(chatId);
   const edit = message.message_id;
   if (action === "link") { await echo("Buka tautan Kalendra di browser pada perangkat yang menjalankan aplikasi."); return; }
-  if (action === "confirm" && member) {
-    const saved = await confirmTask(member, chatId, argument, updateId, edit);
-    await echo(saved ? undefined : "Konfirmasi sudah dipakai, dibatalkan, atau kedaluwarsa.");
-    return;
-  }
   await echo();
   if (!member || action === "menu") return showChatMenu(chatId, member, edit);
-  if (action === "cancel") {
-    const cancelled = argument && await cancelChatActions(chatId, argument);
-    return chatReply(chatId, cancelled ? "Perubahan dibatalkan." : "Konfirmasi ini sudah tidak berlaku.", [[menuButton]], edit);
-  }
-  if (action === "task" && validTaskChoice(argument)) return chooseStatus(member, chatId, argument, status.safeParse(target).data, edit);
   if (action === "jira-page") return showJira(member, chatId, { action: argument }, edit);
-  if (action === "status") {
-    const offset = /^\d{1,5}$/.test(argument) ? Number(argument) : 0;
-    return selectTask(member, chatId, undefined, undefined, edit, offset);
-  }
   if (action === "agenda") return answerIntent(member, chatId, { name: "agenda", period: period.safeParse(argument).data }, edit);
   if (action === "jira" && issueKey.safeParse(argument).success) return showJira(member, chatId, { key: argument }, edit);
   if (action === "backlog") {
@@ -107,6 +84,6 @@ export async function privateChatCallback(updateId: number, callback: NonNullabl
       unassigned: argument === "unassigned" || retry?.[2] === "1", bugs: retry?.[3] === "1" });
     return showJira(member, chatId, { filter }, edit);
   }
-  if (action === "tugas" || action === "bantuan") return answerIntent(member, chatId, { name: action }, edit);
+  if (action === "bantuan") return answerIntent(member, chatId, { name: action }, edit);
   return chatReply(chatId, "Tombol sudah tidak tersedia.", [[menuButton]], edit);
 }

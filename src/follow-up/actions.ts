@@ -1,73 +1,51 @@
 "use server";
 
-import { sql } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
-import { isoDate } from "@/agenda/dates";
+import { getAgenda } from "@/agenda/data";
 import type { FormState } from "@/agenda/actions";
-import { notesWorkspace, workspace } from "@/auth/server";
+import { notesWorkspace } from "@/auth/server";
 import { db } from "@/db/client";
-import { taskDetail } from "./data";
-import { taskLabels, type TaskStatus } from "./status";
-import { updateTaskProgress } from "./write";
+import { agendaFollowUps, agendaResults } from "@/db/schema";
+
+const detailPath = (slug: string, agendaId: string) => "/unit/" + slug + "/agenda/" + agendaId;
+
+async function completedAgenda(slug: string, agendaId: string) {
+  const context = await notesWorkspace(slug);
+  if (!z.uuid().safeParse(agendaId).success) notFound();
+  const entry = await getAgenda(context.unit.id, agendaId);
+  if (!entry) notFound();
+  return { ...context, completed: entry.agenda.status === "terlaksana" };
+}
 
 export async function saveResult(slug: string, agendaId: string, _state: FormState, form: FormData): Promise<FormState> {
-  const { unit, user } = await notesWorkspace(slug);
-  if (!z.uuid().safeParse(agendaId).success) notFound();
+  const { unit, user, completed } = await completedAgenda(slug, agendaId);
   const value = z.object({ conclusion: z.string().trim().min(1).max(10_000), decisions: z.string().trim().max(10_000) })
     .safeParse({ conclusion: form.get("conclusion"), decisions: form.get("decisions") });
   if (!value.success) return { error: "Isi kesimpulan dan batasi setiap catatan hingga 10.000 karakter." };
-  const result = await db().execute<{ id: string }>(sql`
-    insert into agenda_results ("agendaId", "unitId", conclusion, decisions, "noFollowUp", "updatedBy")
-    select id, "unitId", ${value.data.conclusion}, ${value.data.decisions},
-      (${form.get("noFollowUp") === "yes"} and not exists (select 1 from tasks t where t."agendaId" = a.id)), ${user.id}
-    from agendas a where a.id = ${agendaId} and a."unitId" = ${unit.id} and a.status = 'terlaksana'
-    on conflict ("agendaId") do update set conclusion = excluded.conclusion, decisions = excluded.decisions,
-      "noFollowUp" = excluded."noFollowUp", "updatedAt" = now(), "updatedBy" = excluded."updatedBy"
-    returning "agendaId" as id
-  `);
-  if (!result.rows.length) return { error: "Tandai agenda terlaksana sebelum mencatat hasilnya." };
-  redirect("/unit/" + slug + "/hasil/" + agendaId);
+  if (!completed) return { error: "Tandai agenda terlaksana sebelum mencatat hasilnya." };
+  const { conclusion, decisions } = value.data;
+  await db().insert(agendaResults).values({ agendaId, unitId: unit.id, conclusion, decisions, updatedBy: user.id })
+    .onConflictDoUpdate({ target: agendaResults.agendaId, set: { conclusion, decisions, updatedBy: user.id, updatedAt: new Date() } });
+  redirect(detailPath(slug, agendaId) + "?hasil=tersimpan");
 }
 
-export async function saveTask(slug: string, id: string | null, _state: FormState, form: FormData): Promise<FormState> {
-  const { unit } = await notesWorkspace(slug);
-  const parsed = z.object({
-    agenda: z.uuid(), title: z.string().trim().min(1).max(200), expected: z.string().trim().min(1).max(4000),
-    assignee: z.string().min(1).max(128), due: z.string().refine(isoDate),
-  }).safeParse({ agenda: form.get("agenda"), title: form.get("title"), expected: form.get("expected"), assignee: form.get("assignee"), due: form.get("due") });
-  if (!parsed.success) return { error: "Lengkapi agenda asal, judul, PIC, tenggat, dan hasil yang diharapkan." };
-  const value = parsed.data;
-  const valid = sql`exists (select 1 from memberships m where m."unitId" = ${unit.id} and m."userId" = ${value.assignee})`;
-  if (id && !z.uuid().safeParse(id).success) notFound();
-  const statement = id ? sql`
-    update tasks set title = ${value.title}, expected = ${value.expected}, "assigneeId" = ${value.assignee}, "dueDate" = ${value.due}, "updatedAt" = now()
-    where id = ${id} and "unitId" = ${unit.id} and "agendaId" = ${value.agenda} and ${valid} returning id
-  ` : sql`
-    with created as (
-      insert into tasks ("unitId", "agendaId", title, expected, "assigneeId", "dueDate")
-      select a."unitId", a.id, ${value.title}, ${value.expected}, ${value.assignee}, ${value.due}::date
-      from agendas a where a.id = ${value.agenda} and a."unitId" = ${unit.id} and a.status = 'terlaksana' and ${valid}
-      returning id, "agendaId"
-    ), reconciled as (
-      update agenda_results set "noFollowUp" = false where "agendaId" in (select "agendaId" from created)
-    )
-    select id from created
-  `;
-  const { rows: [task] } = await db().execute<{ id: string }>(statement);
-  if (!task) return { error: "PIC atau agenda terlaksana ini tidak tersedia di unit." };
-  redirect("/unit/" + slug + "/tindak-lanjut/" + task.id);
+export async function addNote(slug: string, agendaId: string, _state: FormState, form: FormData): Promise<FormState> {
+  const { unit, user, completed } = await completedAgenda(slug, agendaId);
+  const value = z.object({ title: z.string().trim().min(1).max(200), body: z.string().trim().max(4000) })
+    .safeParse({ title: form.get("title"), body: form.get("body") });
+  if (!value.success) return { error: "Isi catatan tindak lanjut. Maksimal 200 karakter untuk judul dan 4.000 untuk keterangan." };
+  if (!completed) return { error: "Tindak lanjut dicatat setelah agenda terlaksana." };
+  await db().insert(agendaFollowUps).values({ unitId: unit.id, agendaId, kind: "note", createdBy: user.id, ...value.data });
+  redirect(detailPath(slug, agendaId) + "?tindaklanjut=catatan");
 }
 
-export async function saveProgress(slug: string, id: string, _state: FormState, form: FormData): Promise<FormState> {
-  const { unit, user } = await workspace(slug);
-  const row = await taskDetail(unit.id, id);
-  if (!row) notFound();
-  const status = form.get("status");
-  const note = String(form.get("note") ?? "").trim();
-  if (typeof status !== "string" || !Object.hasOwn(taskLabels, status) || note.length > 2000 || (status === "kendala" && !note))
-    return { error: "Isi status dan keterangan kendala. Maksimal 2.000 karakter." };
-  if (!await updateTaskProgress({ id, unitId: unit.id, actor: user.id, status: status as TaskStatus, note }))
-    return { error: "Akun ini tidak berwenang memperbarui progres tugas." };
-  redirect("/unit/" + slug + "/tindak-lanjut/" + id + "?progres=1");
+// Hanya catatan yang dapat dihapus. Issue Jira tetap tercatat sebagai riwayat.
+export async function deleteNote(slug: string, agendaId: string, id: string) {
+  const { unit } = await completedAgenda(slug, agendaId);
+  if (z.uuid().safeParse(id).success) {
+    await db().delete(agendaFollowUps).where(and(eq(agendaFollowUps.id, id), eq(agendaFollowUps.unitId, unit.id), eq(agendaFollowUps.kind, "note")));
+  }
+  redirect(detailPath(slug, agendaId));
 }
