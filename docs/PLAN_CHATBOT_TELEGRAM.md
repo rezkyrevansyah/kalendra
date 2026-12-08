@@ -16,7 +16,7 @@ Chat interaktif dibuka lewat pesan pribadi. Grup **Kalendra Uji DDIT** tetap men
 - Pairing akun Telegram, pembaruan progres, dan penerima update lokal sudah tersedia. Perubahan progres lewat tombol grup sudah lulus simulasi dan masih perlu uji langsung dengan akun PIC.
 - Pilot menggunakan data contoh dan Neon `development`. Webhook HTTPS belum aktif saat rencana ini dibuat.
 
-Lihat [handoff pilot DDIT](HANDOFF.md) dan [PRD Kalendra](PRD_Agenda_dan_Tindak_Lanjut_BAZNAS.md) untuk hasil pengujian dan aturan akses yang berlaku.
+Lihat [handoff pilot DDIT](HANDOFF.md) dan [PRD Kalendra](PRD.md) untuk hasil pengujian dan aturan akses yang berlaku.
 
 ## Antarmuka chat pribadi
 

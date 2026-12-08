@@ -8,9 +8,9 @@ Postman CLI is installed on this device, and can be used for API Engineering wor
 
 Kalendra (Kanal Elektronik Jadwal dan Rencana) adalah aplikasi web internal BAZNAS untuk menyusun agenda, membagikannya melalui Telegram, mencatat hasil kegiatan, dan memantau tindak lanjut. Pilot dimulai di Direktorat Digitalisasi dan IT (DDIT). Pertahankan pengaturan peserta, format agenda, grup komunikasi, dan hak akses per unit agar alurnya dapat digunakan oleh BAZNAS daerah.
 
-- Gunakan [PRD Kalendra](PRD_Agenda_dan_Tindak_Lanjut_BAZNAS.md) sebagai acuan untuk alur pengguna, aturan akses, prioritas sprint, dan kriteria penerimaan.
-- Gunakan `kalendra.pen` di Pencil sebagai acuan tampilan dan interaksi. Cocokkan implementasi dengan frame desktop dan HP yang relevan. Hubungkan layar ke data dan aturan akses sesuai kebutuhan alurnya.
-- Ikuti [dokumen infrastruktur](infrastucture.md) untuk implementasi dan lingkungan uji. Stack yang direncanakan adalah TypeScript, Next.js App Router, Neon PostgreSQL, Neon Object Storage, dan Vercel. Gunakan Drizzle untuk skema dan migrasi database.
+- Gunakan [PRD Kalendra](docs/PRD.md) sebagai acuan untuk alur pengguna, aturan akses, prioritas sprint, dan kriteria penerimaan.
+- Gunakan [dokumen desain](design.md) untuk token dan pola antarmuka, serta `kalendra.pen` di Pencil sebagai acuan tampilan dan interaksi. Cocokkan implementasi dengan frame desktop dan HP yang relevan. Hubungkan layar ke data dan aturan akses sesuai kebutuhan alurnya.
+- Ikuti [dokumen infrastruktur](infrastructure.md) untuk implementasi dan lingkungan uji. Stack yang direncanakan adalah TypeScript, Next.js App Router, Neon PostgreSQL, Neon Object Storage, dan Vercel. Gunakan Drizzle untuk skema dan migrasi database.
 
 ## Aturan implementasi
 

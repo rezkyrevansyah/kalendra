@@ -1,6 +1,6 @@
 # Kalendra
 
-Aplikasi internal BAZNAS untuk agenda dan tindak lanjut. Lihat [PRD Kalendra](PRD_Agenda_dan_Tindak_Lanjut_BAZNAS.md) dan [dokumen infrastruktur](infrastucture.md).
+Aplikasi internal BAZNAS untuk agenda dan tindak lanjut. Dokumentasi: [PRD](docs/PRD.md), [desain](design.md), [infrastruktur](infrastructure.md), [handoff pilot](docs/HANDOFF.md), dan [rencana chatbot Telegram](docs/PLAN_CHATBOT_TELEGRAM.md).
 
 ## Pengembangan lokal
 

@@ -130,7 +130,7 @@ flowchart TD
 
 ### 8.2 Dokumen infrastruktur
 
-Stack, penyimpanan file, deploy, dan biaya pilot dijelaskan di [infrastucture.md](infrastucture.md).
+Stack, penyimpanan file, deploy, dan biaya pilot dijelaskan di [infrastructure.md](../infrastructure.md).
 
 ## 9. Rincian integrasi pihak ketiga
 

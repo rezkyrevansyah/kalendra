@@ -1,6 +1,6 @@
 # Infrastruktur Kalendra
 
-Dokumen pendamping [PRD Kalendra](PRD_Agenda_dan_Tindak_Lanjut_BAZNAS.md). Dokumen ini mencatat stack dan cara Kalendra (Kanal Elektronik Jadwal dan Rencana) terhubung ke database, penyimpanan file, serta layanan integrasi.
+Dokumen pendamping [PRD Kalendra](docs/PRD.md) dan [desain](design.md). Dokumen ini mencatat stack dan cara Kalendra (Kanal Elektronik Jadwal dan Rencana) terhubung ke database, penyimpanan file, serta layanan integrasi.
 
 ## Stack
 
