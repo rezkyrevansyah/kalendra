@@ -6,7 +6,7 @@ import { agendaFollowUps, agendaResults, agendas } from "@/db/schema";
 import { isoDate, today, week } from "@/agenda/dates";
 
 export function resultsList(unitId: string, filters: { start?: string; end?: string; q?: string; missing?: boolean }) {
-  const q = filters.q?.replace(/[\%_]/g, "\$&");
+  const q = filters.q?.replace(/[\\%_]/g, "\\$&");
   const search = "%" + q + "%";
   return db().select({ agenda: agendas, result: agendaResults }).from(agendas)
     .leftJoin(agendaResults, eq(agendaResults.agendaId, agendas.id))
