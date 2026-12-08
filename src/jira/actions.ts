@@ -23,6 +23,7 @@ const issueInput = z.object({
 });
 const issueKey = /^[A-Z][A-Z0-9_]*-\d+$/;
 
+export type IssueState = { error: string } | { created: { key: string; url: string } } | null;
 export type AssigneeState = { error: string } | { assignees: { accountId: string; displayName: string }[] };
 
 export async function saveJiraDestination(slug: string, _state: FormState, form: FormData): Promise<FormState> {
@@ -62,9 +63,23 @@ export async function loadJiraAssignees(slug: string): Promise<AssigneeState> {
   }
 }
 
+// Issue baru biasanya sudah masuk backlog board. Jika belum, pindahkan. Jira perlu beberapa detik mengindeks issue baru,
+// jadi pemindahan dicoba ulang dengan jeda singkat sebelum dianggap gagal.
+async function placeInBacklog(access: string, target: { cloudId: string; boardId: number }, key: string) {
+  const backlog = "/rest/agile/1.0/board/" + target.boardId + "/backlog?" + new URLSearchParams({ jql: "key = " + key, fields: "key", maxResults: "1" });
+  const included = () => jira<{ issues: JiraIssue[] }>(access, target.cloudId, backlog).then((data) => data.issues.some((issue) => issue.key === key), () => false);
+  for (let attempt = 0; attempt < 4; attempt++) {
+    if (await included()) return true;
+    await jira(access, target.cloudId, "/rest/agile/1.0/backlog/" + target.boardId + "/issue", { issues: [key] }).catch(() => undefined);
+    if (await included()) return true;
+    await new Promise((resolve) => setTimeout(resolve, 700));
+  }
+  return false;
+}
+
 const unconfirmed = "Hasil pembuatan belum terkonfirmasi. Tekan Periksa hasil sebelum membuat ulang.";
 
-export async function createFollowUpIssue(slug: string, agendaId: string, _state: FormState, form: FormData): Promise<FormState> {
+export async function createFollowUpIssue(slug: string, agendaId: string, _state: IssueState, form: FormData): Promise<IssueState> {
   const { unit, user } = await adminWorkspace(slug);
   const entry = await getAgenda(unit.id, agendaId);
   if (!entry) notFound();
@@ -117,12 +132,14 @@ export async function createFollowUpIssue(slug: string, agendaId: string, _state
     await database.update(agendaFollowUps).set({ state: "unknown", detail: unconfirmed, updatedAt: new Date() }).where(eq(agendaFollowUps.id, row.id));
     return { error: unconfirmed };
   }
-  const placed = await jira(access, target.cloudId, "/rest/agile/1.0/backlog/" + target.boardId + "/issue", { issues: [created.key] }).then(() => true, () => false);
+  const placed = await placeInBacklog(access, target, created.key);
+  const url = new URL("/browse/" + created.key, site.url).href;
   await database.update(agendaFollowUps).set({
-    state: "done", issueKey: created.key, issueUrl: new URL("/browse/" + created.key, site.url).href,
+    state: "done", issueKey: created.key, issueUrl: url,
     detail: placed ? null : "Issue sudah dibuat, tetapi belum masuk backlog board. Periksa di Jira.", updatedAt: new Date(),
   }).where(eq(agendaFollowUps.id, row.id));
-  redirect("/unit/" + slug + "/agenda/" + agendaId + "?tindaklanjut=jira");
+  revalidatePath("/unit/" + slug + "/agenda/" + agendaId);
+  return { created: { key: created.key, url } };
 }
 
 // Untuk issue berstatus "unknown": cari issue berlabel unik. Jika ada, tautkan. Jika tidak, hapus catatannya agar bisa dibuat ulang.
