@@ -16,13 +16,10 @@
 .avatar { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; color: var(--primary); background: var(--soft); flex: none; font-size: 11px; font-weight: 800; }
 .account-menu { position: absolute; z-index: 4; inset: auto 0 100%; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--white); }
 .topbar { height: 64px; display: flex; justify-content: space-between; align-items: center; padding: 0 32px; box-shadow: inset 0 -1px var(--line); background: var(--white); color: var(--muted); font-size: 12px; font-weight: 600; }
-.breadcrumb, .topbar-actions { display: flex; align-items: center; gap: 8px; }
+.breadcrumb { display: flex; align-items: center; gap: 8px; }
 .breadcrumb strong { color: var(--ink); font-weight: 800; }
-.topbar-actions { gap: 16px; }
-.attention-link { min-width: 42px; padding: 0; box-shadow: none; }
 .skip-link { position: fixed; z-index: 10; inset-block-start: 8px; inset-inline-start: 8px; }
 .skip-link:not(:focus) { clip-path: inset(50%); }
-#perlu-perhatian { scroll-margin-block-start: 24px; }
 .workspace-content { max-width: 1550px; display: grid; align-content: start; gap: 22px; margin: 0 auto; padding: 28px 32px 48px; }
 .mobile-bar, .mobile-list, .mobile-label { display: none; }
 
@@ -90,8 +87,6 @@ a.detail-row:hover, .mobile-row:hover { color: var(--primary); }
 .summary-metric h2 { font-size: 13px; }
 .summary-metric svg { color: var(--primary); }
 .summary-body { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 18px; align-items: start; }
-.search-query { display: grid; align-items: end; gap: 12px; grid-template-columns: minmax(0, 1fr) auto; }
-.list-tools .search-month { width: auto; min-height: 42px; }
 
 @media (max-width: 980px) and (min-width: 761px) {
   .app-shell { grid-template-columns: 190px minmax(0, 1fr); }

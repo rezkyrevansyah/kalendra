@@ -37,7 +37,7 @@ export default async function Overview({ params }: PageProps<"/unit/[slug]/ringk
     <div className="summary-body"><section className="panel detail-panel"><div className="section-heading"><h2>Jadwal pekan ini</h2><Link className="text-link" href={base}>Lihat semua →</Link></div>
       {entries.slice(0, 4).map(({ agenda, location }) => <DetailRow key={agenda.id} title={agenda.title} description={`${formattedShortDate(agenda.eventDate)} · ${formattedTime(agenda.startTime, agenda.endTime)} · ${location?.name ?? activityLocation(agenda.meetingUrl)}`} icon={<Video size={17} />} href={`${base}/${agenda.id}`} />)}
       {!entries.length && <p className="muted">Belum ada agenda minggu ini.</p>}
-    </section><section className="panel detail-panel" id="perlu-perhatian" aria-labelledby="judul-perhatian" tabIndex={-1}><h2 id="judul-perhatian">Perlu perhatian</h2>
+    </section><section className="panel detail-panel" aria-labelledby="judul-perhatian"><h2 id="judul-perhatian">Perlu perhatian</h2>
       <DetailRow title="Hasil belum dicatat" description={missing.length + " agenda minggu ini"} icon={<NotebookPen size={17} />} href={`/unit/${slug}/hasil?mulai=${period.start}&sampai=${period.end}`} />
       <DetailRow title="Tugas lewat tenggat" description={overdue.length + " tugas perlu ditinjau"} icon={<Clock size={17} />} href={"/unit/" + slug + "/tindak-lanjut?tampilan=lewat"} />
     </section></div>

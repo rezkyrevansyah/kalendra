@@ -29,10 +29,10 @@ export default async function UnitLayout({ children, params }: LayoutProps<"/uni
       </details>
     </aside>
     <div className="workspace">
-      <UnitTopbar unit={unitPath} />
+      <UnitTopbar />
       <header className="mobile-bar">{brand}<MobileMenu>
         <strong>{unit.name}</strong>{availableUnits}<UnitNavigation unit={unitPath} />
-        <div className="mobile-menu-links"><Link href={`${unitPath}/cari-agenda`}>Cari agenda</Link><Link href={`${base}/template`}>Template</Link><Link href={`${base}/lokasi`}>Lokasi</Link><Link href={`${unitPath}/pengaturan/akun`}>Akun saya</Link></div><SignOut />
+        <div className="mobile-menu-links"><Link href={`${base}/template`}>Template</Link><Link href={`${base}/lokasi`}>Lokasi</Link><Link href={`${unitPath}/pengaturan/akun`}>Akun saya</Link></div><SignOut />
       </MobileMenu></header>
       <main className="workspace-content" id="konten" tabIndex={-1}>{children}</main>
     </div>

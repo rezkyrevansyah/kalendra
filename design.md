@@ -69,7 +69,7 @@ Desktop (lebar > 760 px)                 HP (lebar <= 760 px)
 ```
 
 - **Kerangka.** `.app-shell` berupa grid 224 px dan sisa lebar. Sidebar sticky setinggi layar, berisi lencana unit, menu, dan menu akun.
-- **Navigasi utama.** Ringkasan, Agenda, Hasil kegiatan, Tindak lanjut, Rekap, Pengaturan (ikon `lucide-react`, 18 px). Item aktif memakai `aria-current="page"`. Pencarian agenda dan penanda **Perlu perhatian** ada di topbar.
+- **Navigasi utama.** Ringkasan, Agenda, Hasil kegiatan, Tindak lanjut, Rekap, Pengaturan (ikon `lucide-react`, 18 px). Item aktif memakai `aria-current="page"`. Topbar hanya memuat breadcrumb. Pencarian keputusan ada di halaman Hasil kegiatan, dan **Perlu perhatian** tampil sebagai panel di Ringkasan.
 - **Breakpoint.** 980 px (tablet), 760 px (sidebar dan topbar diganti menu HP), 600, 400, dan 350 px untuk penyesuaian kecil.
 - **Halaman terfokus.** Form buat atau ubah memakai lebar maksimum 650 px. Editor agenda memakai dua kolom (2,14 banding 1) dengan panel samping untuk ringkasan dan aksi.
 

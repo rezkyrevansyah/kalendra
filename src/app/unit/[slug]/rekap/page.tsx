@@ -43,7 +43,6 @@ export default async function Report({ params, searchParams }: PageProps<"/unit/
           {Object.entries(data.groups).map(([key, count]) => <li key={key}><span>{statusLabels[key as keyof typeof statusLabels]}</span>
             <meter min={0} max={Math.max(data.total, 1)} value={count} aria-label={statusLabels[key as keyof typeof statusLabels]} /><strong>{count}</strong></li>)}
         </ul>
-        <Link className="button" href={base + "/cari-agenda?" + periodQuery}>Lihat daftar agenda</Link>
       </section>
       <section className="panel detail-panel form-stack">
         <h2>Hasil belum dicatat ({data.missing.length})</h2>

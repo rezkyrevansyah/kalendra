@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSelectedLayoutSegment } from "next/navigation";
-import { Bell, CalendarDays, ChartNoAxesColumn, ChevronRight, LayoutDashboard, ListChecks, Menu, NotebookPen, Search, Settings } from "lucide-react";
+import { CalendarDays, ChartNoAxesColumn, ChevronRight, LayoutDashboard, ListChecks, Menu, NotebookPen, Settings } from "lucide-react";
 
 const links = [
   { label: "Ringkasan", route: "ringkasan", icon: LayoutDashboard },
@@ -21,13 +21,11 @@ export function UnitNavigation({ unit }: { unit: string }) {
   </nav>;
 }
 
-export function UnitTopbar({ unit }: { unit: string }) {
+export function UnitTopbar() {
   const segment = useSelectedLayoutSegment();
-  const label = segment === "cari-agenda" ? "Pencarian agenda" : links.find(({ route }) => route === segment)?.label ?? "Ringkasan";
+  const label = links.find(({ route }) => route === segment)?.label ?? "Ringkasan";
   return <header className="topbar">
     <div className="breadcrumb">Ruang kerja <ChevronRight aria-hidden size={14} /><strong>{label}</strong></div>
-    <div className="topbar-actions"><Link className="button" href={`${unit}/cari-agenda`}><Search size={16} />Cari agenda</Link>
-      <Link className="icon-button attention-link" href={`${unit}/ringkasan#perlu-perhatian`} aria-label="Perlu perhatian"><Bell size={18} /></Link></div>
   </header>;
 }
 
