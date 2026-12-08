@@ -30,8 +30,7 @@ export function clockEmoji(startTime: string | null) {
   return rounded % 60 ? halfClocks[index] : hourClocks[index];
 }
 
-const statusLines: Record<MessageStatus, string> = {
-  terjadwal: "🟢 Terjadwal",
+const statusLines: Partial<Record<MessageStatus, string>> = {
   terlaksana: "✅ Terlaksana",
   batal: "🔴 <b>DIBATALKAN</b>",
 };
@@ -45,7 +44,7 @@ function itemBlock(item: MessageItem) {
     clockEmoji(item.startTime) + " " + bold(time),
     bold(item.title),
     (item.location.kind === "place" ? "📍 " : "💻 ") + escape(item.location.text),
-    statusLines[item.status],
+    ...(statusLines[item.status] ? [statusLines[item.status]!] : []),
     "",
     "↗ " + link(item.href, "Lihat detail agenda"),
     ...item.attachments.map((file) => "📎 " + link(file.href, file.name)),

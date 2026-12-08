@@ -35,7 +35,7 @@ test("pesan agenda mengikuti format: header, hari kapital, blok agenda, dan taut
   assert.ok(message.includes("<b>SENIN, 7 DESEMBER</b>"));
   assert.ok(message.includes("<b>RABU, 9 DESEMBER</b>"));
   assert.ok(message.includes("<b>KAMIS, 10 DESEMBER</b>"));
-  assert.ok(message.includes("🕣 <b>08.30–09.00 WIB</b>\n<b>Daily Scrum Uji 294238</b>\n📍 Ruang Al-Falah Uji 294238\n🟢 Terjadwal\n\n↗ <a href=\"https://kalendra.test/unit/ddit/agenda/1\">Lihat detail agenda</a>"));
+  assert.ok(message.includes("🕣 <b>08.30–09.00 WIB</b>\n<b>Daily Scrum Uji 294238</b>\n📍 Ruang Al-Falah Uji 294238\n\n↗ <a href=\"https://kalendra.test/unit/ddit/agenda/1\">Lihat detail agenda</a>"));
   assert.ok(message.includes("🕙 <b>10.00–10.30 WIB</b>\n<b>Uji Google Calendar</b>\n💻 Rapat daring"));
   assert.ok(message.includes("🔴 <b>DIBATALKAN</b>"));
   assert.ok(message.includes('📎 <a href="https://kalendra.test/lampiran/abc">Notulen &lt;A&gt;.pdf</a>'), "nama berkas di-escape");
