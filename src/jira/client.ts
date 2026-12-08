@@ -56,6 +56,6 @@ export async function jiraIssueTypes(access: string, cloud: string, project: str
 }
 
 export function jiraAssignees(access: string, cloud: string, project: string, lookup: { query?: string; accountId?: string } = {}) {
-  const query = new URLSearchParams({ project, maxResults: "50", ...(lookup.query ? { query: lookup.query } : {}), ...(lookup.accountId ? { accountId: lookup.accountId } : {}) });
+  const query = new URLSearchParams({ project, maxResults: "100", ...(lookup.query ? { query: lookup.query } : {}), ...(lookup.accountId ? { accountId: lookup.accountId } : {}) });
   return jira<JiraAssignee[]>(access, cloud, "/rest/api/3/user/assignable/search?" + query);
 }
