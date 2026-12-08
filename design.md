@@ -5,7 +5,7 @@ Dokumen pendamping [PRD Kalendra](docs/PRD.md) dan [infrastruktur](infrastructur
 ## Prinsip
 
 - **Tenang dan jelas.** Aplikasi kerja internal untuk admin, notulis, dan PIC. Permukaan putih di atas latar abu keunguan, satu warna aksen, dan hierarki yang ditentukan oleh bobot huruf, bukan dekorasi.
-- **Satu agenda, satu halaman.** Jadwal, peserta, lokasi, lampiran, hasil, dan tindak lanjut tampil dalam konteks agenda asal. Setiap tugas menyediakan jalan kembali ke agenda.
+- **Satu agenda, satu halaman.** Jadwal, peserta, lokasi, lampiran, hasil, dan tindak lanjut tampil dalam konteks agenda asal. Hasil dan tindak lanjut dicatat di halaman detail agenda, tanpa menu terpisah.
 - **Desktop dan HP setara.** Admin menyusun agenda di desktop, PIC memperbarui progres dari HP. Tidak ada konten yang melebar keluar halaman pada 390 px.
 - **Bahasa Indonesia.** Seluruh teks antarmuka berbahasa Indonesia dengan `lang="id"`. Label singkat, kata kerja di awal untuk tombol, dan hindari dua tanda hubung berurutan.
 
@@ -69,7 +69,7 @@ Desktop (lebar > 760 px)                 HP (lebar <= 760 px)
 ```
 
 - **Kerangka.** `.app-shell` berupa grid 224 px dan sisa lebar. Sidebar sticky setinggi layar, berisi lencana unit, menu, dan menu akun.
-- **Navigasi utama.** Ringkasan, Agenda, Hasil kegiatan, Tindak lanjut, Rekap, Pengaturan (ikon `lucide-react`, 18 px). Item aktif memakai `aria-current="page"`. Topbar hanya memuat breadcrumb. Pencarian keputusan ada di halaman Hasil kegiatan, dan **Perlu perhatian** tampil sebagai panel di Ringkasan.
+- **Navigasi utama.** Ringkasan, Agenda, Rekap, Pengaturan (ikon `lucide-react`, 18 px). Item aktif memakai `aria-current="page"`. Topbar hanya memuat breadcrumb. **Perlu perhatian** (hasil belum dicatat) tampil sebagai panel di Ringkasan.
 - **Breakpoint.** 980 px (tablet), 760 px (sidebar dan topbar diganti menu HP), 600, 400, dan 350 px untuk penyesuaian kecil.
 - **Halaman terfokus.** Form buat atau ubah memakai lebar maksimum 650 px. Editor agenda memakai dua kolom (2,14 banding 1) dengan panel samping untuk ringkasan dan aksi.
 
@@ -92,16 +92,9 @@ Desktop (lebar > 760 px)                 HP (lebar <= 760 px)
 | Pemilih tanggal | `src/agenda/date-picker.tsx` | Pilih beberapa tanggal dari minggu berjalan atau kalender. |
 | Pratinjau PDF | `src/agenda/pdf-preview.tsx` | Halaman pertama PDF pada detail dan tautan lampiran. |
 
-### Status tugas
+### Tindak lanjut
 
-| Nilai | Label |
-| --- | --- |
-| `belum_mulai` | Belum mulai |
-| `dikerjakan` | Dikerjakan |
-| `kendala` | Ada kendala |
-| `selesai` | Selesai |
-
-Tugas yang melewati tenggat dan belum selesai ditandai terlambat dan muncul di **Perlu perhatian**.
+Panel di detail agenda. Item berjenis **catatan** (ikon catatan, bisa dihapus) atau **issue Jira** (ikon kanban, nomor issue sebagai tautan, nama assignee). Issue yang hasilnya belum pasti menampilkan tombol **Periksa hasil**. Assignee dipilih dari anggota Jira dengan tombol **Muat** di samping dropdown.
 
 ### Peran
 
@@ -111,7 +104,7 @@ Admin agenda, Notulis, PIC, Koordinator, Anggota (`src/auth/roles.ts`). Kontrol 
 
 - **Buat agenda.** Tombol **Buat agenda** selalu terlihat. Template mengisi detail, beberapa tanggal dipilih sekaligus, dan tiap tanggal disimpan sebagai agenda terpisah. Durasi 30, 60, atau 90 menit mengisi jam selesai.
 - **Isian tidak hilang.** Menambah lokasi atau peserta di tab baru lalu memuat ulang pilihan tidak menghapus isian, tanggal, dan lampiran di form. Tombol simpan tetap terlihat saat form digulir di HP.
-- **Kembali ke asal.** Setelah masuk, pengguna diarahkan ke tujuan semula (`src/auth/return-path.ts`). Halaman tugas dan hasil menyediakan tautan ke agenda asal.
+- **Kembali ke asal.** Setelah masuk, pengguna diarahkan ke tujuan semula (`src/auth/return-path.ts`). Hasil dan tindak lanjut berada di halaman agenda itu sendiri.
 - **Umpan balik.** Aksi form memakai `src/ui/action-form.tsx`: tombol dinonaktifkan dan berlabel "Memproses…" saat diproses, pesan galat tampil di atas tombol dengan `role="alert"`.
 - **Garis pemuatan.** Garis 3 px di tepi atas layar muncul saat pengguna berpindah halaman lewat tautan internal. Garis merayap hingga sekitar 90 persen, penuh saat halaman siap, lalu memudar. Gradasi memakai `--primary` ke ungu muda dan hijau mint dengan kepala bercahaya. Animasi dimatikan pada `prefers-reduced-motion`. Kode ada di `src/ui/route-progress.tsx` dan `src/app/progress.css`.
 - **Kirim ke Grup Telegram.** Tombol di menu Agenda membuka halaman sendiri. Pilihan minggu di daftar agenda hanya filter tampilan. Di halaman kirim, admin memilih **Rentang tanggal** (dari, sampai, dan pilihan cepat Hari ini, Minggu ini, Minggu depan) atau **Pilih tanggal satuan** (daftar tanggal yang punya agenda, dapat dicentang). Pilihan tersimpan di URL dan pratinjau pesan selalu sama dengan yang dikirim. Admin boleh mengirim berkali-kali: setiap kirim menjadi pesan baru dan tercatat di riwayat publikasi dengan tautan **Kirim lagi**.
@@ -128,7 +121,7 @@ Admin agenda, Notulis, PIC, Koordinator, Anggota (`src/auth/roles.ts`). Kontrol 
 
 ## Pesan Telegram
 
-Antarmuka kedua Kalendra adalah bot Telegram (lihat [rencana chatbot](docs/PLAN_CHATBOT_TELEGRAM.md)). Pesan agenda memakai tanggal dan jam WIB, judul, lokasi, serta tautan ke agenda. Tombol inline dipakai untuk progres tugas dan konfirmasi, dan konfirmasi status berlaku satu kali selama 15 menit.
+Antarmuka kedua Kalendra adalah bot Telegram (lihat [rencana chatbot](docs/PLAN_CHATBOT_TELEGRAM.md)). Pesan agenda memakai tanggal dan jam WIB, judul, lokasi, serta tautan ke agenda. Tombol inline dipakai untuk menu, periode agenda, dan halaman backlog Jira.
 
 ## Menjaga konsistensi
 

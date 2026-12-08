@@ -14,16 +14,16 @@ Pilot dimulai di **Direktorat Digitalisasi dan IT (DDIT)** karena alur agenda mi
 | --- | --- |
 | Admin DDIT menyusun dan memformat agenda secara manual setiap minggu. Kegiatan rutin seperti Daily Scrum dapat ditulis beberapa kali dengan jam, peserta, dan link Meet yang sama. | Admin memakai template agenda, memilih beberapa tanggal sekaligus, dan menghasilkan pesan Telegram dalam format yang sudah dikenal tim. Admin memeriksa preview sebelum mengirim. |
 | Kesimpulan rapat sering tersimpan di notes HP masing-masing peserta. Ketika keputusan lama dibutuhkan, tim harus mencari catatan atau bertanya kembali kepada orang yang hadir. | Notulis mencatat kesimpulan dan keputusan di halaman agenda asal. Tim dapat mencari kembali hasilnya berdasarkan judul, kata kunci, direktorat, atau periode. |
-| Keputusan rapat perlu diterjemahkan menjadi tugas dengan penanggung jawab dan tenggat. Di DDIT, tugas tertentu juga perlu masuk ke backlog Jira. | Buat tindak lanjut yang terhubung ke agenda. PIC dapat memperbarui status melalui web atau Telegram. Admin dapat membuat issue Jira dari task yang sudah tersimpan, lengkap dengan link balik ke agenda. |
+| Keputusan rapat perlu diterjemahkan menjadi pekerjaan lanjutan. Di DDIT, pekerjaan tertentu juga perlu masuk ke backlog Jira. | Hasil dan tindak lanjut dicatat langsung di halaman detail agenda. Tindak lanjut berupa catatan, atau issue Jira yang ditugaskan ke anggota Jira dari Kalendra, lengkap dengan link balik ke agenda. |
 | Admin ingin mengetahui jumlah kegiatan suatu direktorat dalam periode tertentu dan melihat kegiatan mana yang hasilnya sudah tercatat. | Dashboard menampilkan jumlah agenda, status pelaksanaan, kelengkapan hasil, dan progres tindak lanjut berdasarkan direktorat dan rentang tanggal. |
 
 **Dasar kebutuhan.** Contoh agenda mingguan dan catatan rapat yang tersebar berasal dari alur DDIT yang dijelaskan dalam pembahasan proyek. Kebutuhan yang sama di BAZNAS daerah masih perlu diuji melalui satu kegiatan atau rapat rutin di daerah mitra pilot.
 
 ## 3. Nilai produk
 
-- **Keputusan rapat bisa ditemukan kembali.** Tim dapat mencari keputusan dan melihat dokumen serta agenda yang melatarbelakanginya. Saat membuka sebuah tugas, PIC dapat kembali ke agenda asal untuk membaca konteksnya.
+- **Keputusan rapat bisa ditemukan kembali.** Tim dapat mencari keputusan dan melihat dokumen serta agenda yang melatarbelakanginya. Hasil dan tindak lanjut berada di halaman agenda yang sama, sehingga konteks rapat selalu tersedia.
 - **Telegram mendukung kerja dua arah.** Admin mengirim agenda dari web. PIC yang sudah menghubungkan akunnya dapat memperbarui status dari Telegram, lalu koordinator melihat perubahan tersebut di dashboard.
-- **Tugas hasil rapat bisa langsung masuk ke alur kerja IT.** Admin dapat membuat issue Jira dengan konteks yang sudah tersedia. Nomor issue tersimpan di web dan issue Jira mempunyai link balik ke agenda.
+- **Tindak lanjut hasil rapat bisa langsung masuk ke alur kerja IT.** Dari detail agenda, admin membuat issue Jira dan memilih assignee dari anggota Jira. Nomor issue tersimpan di web dan issue Jira mempunyai link balik ke agenda.
 - **Alurnya dapat digunakan di daerah.** Daerah dapat mengelola agenda dan tindak lanjut dari web. Checklist yang sudah pernah dipakai dapat dibagikan sebagai template untuk disesuaikan dengan PIC dan tenggat setempat.
 
 ## 4. Pengguna dan peran
@@ -31,9 +31,9 @@ Pilot dimulai di **Direktorat Digitalisasi dan IT (DDIT)** karena alur agenda mi
 | Pengguna | Kebutuhan utama | Aksi di sistem |
 | --- | --- | --- |
 | Admin agenda | Menyusun, membagikan, dan merevisi agenda | Mengelola agenda, template, daftar lokasi, peserta, lampiran, dan publikasi ke grup yang sudah terhubung. Admin yang berwenang dapat menghubungkan Jira dan membuat issue. |
-| Notulis | Mendokumentasikan hasil kegiatan | Menandai agenda sebagai terlaksana jika diberi akses, mencatat kesimpulan dan keputusan, serta membuat tindak lanjut dari agenda. Peran ini bisa dijalankan oleh admin. |
-| PIC atau penanggung jawab | Mengetahui tugas, tenggat, dan konteks keputusan | Membuka agenda terkait serta memperbarui status tugasnya lewat web atau akun Telegram yang terhubung. |
-| Koordinator | Melihat kegiatan dan pekerjaan yang perlu ditangani | Membuka rekap direktorat, melihat hasil yang belum dicatat, dan memantau tindak lanjut yang memiliki kendala atau melewati tenggat. |
+| Notulis | Mendokumentasikan hasil kegiatan | Menandai agenda sebagai terlaksana jika diberi akses, mencatat kesimpulan dan keputusan, serta menambah catatan tindak lanjut dari halaman detail agenda. Peran ini bisa dijalankan oleh admin. |
+| Assignee Jira | Mengerjakan issue hasil rapat | Menerima issue di Jira dengan link kembali ke agenda asal. |
+| Koordinator | Melihat kegiatan dan pekerjaan yang perlu ditangani | Membuka rekap direktorat, melihat hasil yang belum dicatat, dan melihat jumlah tindak lanjut dan issue Jira yang dibuat pada periode itu. |
 | Anggota tim dan penerima agenda | Mengetahui jadwal, dokumen, dan hasil yang relevan | Membuka lampiran yang dibagikan melalui link khusus tanpa login. Anggota yang punya akses ke agenda juga dapat melihat detail dan hasil kegiatan serta menambahkan jadwal ke Google Calendar pribadi. |
 
 ## 5. Alur utama
@@ -43,12 +43,11 @@ flowchart TD
     A[Susun agenda dan lampiran] --> B[Pilih tanggal dan kirim ke Telegram]
     B --> C[Catat hasil pada agenda yang sama]
     C --> D{Ada tindak lanjut?}
-    D -->|Ada| E[Tetapkan PIC dan tenggat]
+    D -->|Ada| E[Catat tindak lanjut di detail agenda]
     D -->|Tidak ada| G[Lihat rekap dan riwayat agenda]
-    E --> F[Perbarui status tugas]
-    F --> G
-    E -->|Opsional| H[Buat issue di Jira]
-    H --> F
+    E -->|Catatan| G
+    E -->|Opsional| H[Buat issue Jira dan pilih assignee]
+    H --> G
 ```
 
 ### 5.1 Menyusun dan membagikan agenda
@@ -59,20 +58,22 @@ flowchart TD
 4. Admin memilih grup yang sudah terhubung dan menekan **Kirim ke Telegram**. Pesan memuat link detail agenda dan link khusus untuk tiap lampiran yang dibagikan. Penerima dapat membuka lampiran langsung dari pesan tanpa login. Anggota yang punya akses ke detail agenda juga dapat menekan **Tambah ke Google Calendar**.
 5. Jika agenda direvisi, admin dapat mengirim lagi kapan saja, baik dengan pilihan tanggal yang sama dari riwayat publikasi (**Kirim lagi**) maupun dari detail agenda. Setiap pengiriman menjadi pesan baru di grup dan tercatat sebagai satu baris riwayat. Pesan lama tidak diubah.
 
-### 5.2 Mencatat hasil kegiatan dan membuat tindak lanjut
+### 5.2 Mencatat hasil kegiatan dan tindak lanjut
 
-1. Admin atau notulis menandai agenda sebagai **Terlaksana**. Selama hasil belum dicatat, agenda tampil dalam daftar **Hasil Belum Dicatat**.
-2. Notulis mengisi **Kesimpulan** dan mencatat **Keputusan** jika ada. Catatan disimpan di halaman agenda yang sama dan dapat dicari kembali.
-3. Jika ada pekerjaan lanjutan, notulis atau admin membuat task dengan judul, agenda asal, PIC, tenggat, dan hasil yang diharapkan. Jika tidak ada pekerjaan lanjutan, notulis memilih **Tidak ada tindak lanjut**.
-4. Jika admin membagikan ringkasan tindak lanjut ke grup, bot menyertakan tombol **Selesai** dan **Ada Kendala**. PIC dapat memperbarui tugasnya dari tombol tersebut atau langsung dari web. Saat ada kendala, PIC dapat memberi keterangan singkat agar koordinator tahu bantuan apa yang diperlukan.
+Semuanya dilakukan di halaman detail agenda yang sudah terlaksana. Tidak ada menu terpisah untuk hasil maupun tindak lanjut.
 
-### 5.3 Membuat issue Jira dari tindak lanjut
+1. Admin atau notulis menandai agenda sebagai **Terlaksana**. Selama hasil belum dicatat, agenda dihitung sebagai hasil belum dicatat di Ringkasan dan Rekap.
+2. Di panel **Hasil kegiatan**, notulis mengisi **Kesimpulan** dan **Keputusan** jika ada, lalu menyimpan.
+3. Di panel **Tindak lanjut**, admin atau notulis menambah **catatan** (judul dan keterangan). Catatan bisa dihapus. Jika tidak ada pekerjaan lanjutan, panel dibiarkan kosong.
+4. Admin juga dapat membuat **issue Jira** dari panel yang sama (bagian 5.3). Issue tampil di daftar tindak lanjut dengan nomor, link, dan nama assignee.
 
-1. Admin menghubungkan akun Jira Cloud melalui **Hubungkan Jira**. Koneksi mengikuti akses Jira milik akun tersebut.
-2. Dari task yang sudah disimpan, admin menekan **Buat Issue di Jira**. Admin memilih site jika tersedia lebih dari satu, board, project jika ada beberapa pilihan, dan assignee yang dapat ditugaskan di project tersebut.
-3. Sistem menampilkan judul, deskripsi, dan link agenda yang akan dikirim. Setelah admin mengonfirmasi, sistem membuat issue dan memastikan penempatan di backlog yang dipilih. Penempatan mengikuti filter dan konfigurasi board.
-4. Saat issue berhasil dibuat, sistem menyimpan nomor dan link issue pada task lokal. Jika penempatan ke backlog gagal, sistem menampilkan statusnya dan menyediakan percobaan ulang untuk issue yang sama. Jika hasil pembuatan issue belum dapat dipastikan, sistem memeriksa hasilnya sebelum mengirim ulang.
-5. Pilot menggunakan satu board Scrum DDIT dengan konfigurasi yang telah diperiksa. Tindak lanjut tetap dapat dibuat dan dikelola dari web ketika Jira belum dihubungkan.
+### 5.3 Membuat issue Jira dari detail agenda
+
+1. Admin menghubungkan akun Jira Cloud melalui **Hubungkan Jira** di Pengaturan, Integrasi. Koneksi mengikuti akses Jira milik akun tersebut.
+2. Di halaman yang sama, admin memilih sekali **tujuan issue**: site, board Scrum, project, dan jenis issue. Pilihan ini dipakai untuk semua issue unit.
+3. Di detail agenda terlaksana, admin menekan **Buat issue Jira**, mengisi judul dan deskripsi, lalu memilih **assignee** dari anggota Jira yang dapat ditugaskan di project tersebut. Tombol **Muat** di samping dropdown menyegarkan daftar anggota langsung dari Jira.
+4. Sistem membuat issue berisi judul, deskripsi, dan link ke agenda, menugaskannya ke assignee yang dipilih, lalu menempatkannya di backlog board. Nomor dan link issue tersimpan sebagai tindak lanjut agenda.
+5. Jika issue berhasil dibuat tetapi penempatan backlog gagal, sistem menampilkan peringatan pada tindak lanjut itu. Jika hasil pembuatan belum dapat dipastikan, tindak lanjut ditandai menunggu konfirmasi dan admin menekan **Periksa hasil** agar sistem mencari issue tersebut sebelum membuat ulang. Catatan tetap bisa dikelola saat Jira belum terhubung.
 
 ## 6. Fitur dan kriteria penerimaan
 
@@ -84,14 +85,14 @@ flowchart TD
 | Lokasi, rapat daring, dan lampiran | Cari lokasi tersimpan, isi detail ruangan, dan tambahkan link Maps atau link Meet. Unggah dokumen seperti PDF, DOCX, atau XLSX ke storage privat dan bagikan lewat link sistem. | Nama lokasi dan link rapat tampil sesuai isian. Link PDF dari Telegram membuka berkas pada browser yang mendukung PDF tanpa meminta login. Link tidak valid tidak membuka file. |
 | Publikasi Telegram | Hubungkan bot ke grup, pilih rentang atau tanggal satuan, lihat pratinjau, dan kirim. Admin boleh mengirim berkali-kali. Rentang dibatasi 62 hari dan pesan tidak boleh melebihi 4.096 karakter Telegram. Simpan riwayat per grup, pilihan tanggal, waktu, dan status pengiriman. | Pesan yang diterima mengelompokkan agenda per hari. Setiap pengiriman menjadi pesan baru dan tercatat di riwayat. Jika gagal, sistem menunjukkan grup dan pengiriman yang perlu ditangani. |
 | Hasil agenda dan pencarian | Catat kesimpulan serta keputusan, tampilkan daftar hasil yang belum dicatat, dan cari riwayat agenda. | Agenda terlaksana yang belum memiliki hasil muncul di daftar **Hasil Belum Dicatat**. Setelah hasil disimpan, kata kunci pada keputusan menemukan agenda yang sesuai. |
-| Tindak lanjut | Buat task dari agenda atau pilih agenda asal dari halaman tindak lanjut. Simpan PIC, tenggat, status, dan keterangan progres. | PIC dapat membuka agenda asal dari task. Perubahan status yang dikirim oleh PIC berwenang dari Telegram muncul pada task yang sama di web. |
+| Tindak lanjut | Di detail agenda terlaksana, tambah catatan tindak lanjut atau buat issue Jira. Catatan bisa dihapus. | Tindak lanjut tampil di halaman agenda yang sama, tanpa menu terpisah. Rekap menghitung catatan dan issue Jira per periode. |
 | Rekap periode | Filter direktorat dan rentang tanggal. Tampilkan jumlah kegiatan dan statusnya, kelengkapan hasil agenda, serta progres task terkait. | Angka rekap mengikuti filter yang dipilih dan dapat ditelusuri ke daftar agenda atau task yang dihitung. |
 
 ### 6.2 Integrasi dan fitur pendukung
 
 | Fitur | Cakupan versi pertama | Kriteria penerimaan |
 | --- | --- | --- |
-| Jira Cloud | Buat issue dari tindak lanjut, pilih board dan assignee, lalu simpan nomor issue dan link dua arah. | Issue muncul di backlog board Scrum yang dikonfigurasi, dengan assignee yang dipilih dan link kembali ke agenda. Pengiriman ulang setelah issue tercatat tidak membuat issue kedua. |
+| Jira Cloud | Pilih tujuan issue sekali di Integrasi. Buat issue dari detail agenda dengan assignee dari anggota Jira (tombol **Muat** menyegarkan daftar), lalu simpan nomor dan link issue. | Issue muncul di backlog board Scrum yang dikonfigurasi, dengan assignee yang dipilih dan link kembali ke agenda. Issue yang hasilnya belum pasti diperiksa dulu sebelum dibuat ulang. |
 | Google Calendar | Dari detail kegiatan, buka formulir Google Calendar dengan judul, jadwal, lokasi, dan link rapat yang tersedia. Anggota memeriksa dan menyimpan sendiri. | Kegiatan dengan jam lengkap membuka formulir yang benar. Kegiatan seharian memakai tanggal yang tepat. Perubahan agenda dapat dilihat dari link web di acara kalender. |
 | Google Maps | Tampilkan tombol **Buka di Google Maps** pada agenda luring yang memiliki lokasi. Admin dapat memakai kembali lokasi dan link yang sudah tersimpan. | Tombol membuka lokasi yang disimpan admin atau pencarian berdasarkan nama dan alamat venue. Admin dapat memeriksa link sebelum membagikan agenda. |
 
@@ -107,9 +108,9 @@ flowchart TD
 | US-04 | Anggota tim | Membuka agenda dari Telegram dan menyimpan kegiatan ke Google Calendar | Saya bisa menemukan detail kegiatan dan memasukkannya ke kalender sendiri. |
 | US-05 | Notulis | Mencatat kesimpulan dan keputusan di agenda yang sudah terlaksana | Tim dapat merujuk kembali pada hasil kegiatan yang tepat. |
 | US-06 | Anggota tim | Mencari keputusan lama dengan kata kunci | Saya bisa menemukan kembali kesepakatan tanpa menelusuri catatan pribadi. |
-| US-07 | Admin atau notulis | Membuat tindak lanjut yang terhubung ke agenda, lengkap dengan PIC dan tenggat | Setiap pekerjaan punya penanggung jawab, batas waktu, dan konteks yang jelas. |
-| US-08 | PIC | Menandai tugas selesai atau melaporkan kendala melalui web atau Telegram | Koordinator mengetahui progres tanpa harus bertanya satu per satu. |
-| US-09 | Admin DDIT | Membuat issue Jira dari task lokal dan memilih board serta assignee | Saya bisa membawa hasil rapat ke backlog tim dan kembali ke konteks rapat dari Jira. |
+| US-07 | Admin atau notulis | Mencatat tindak lanjut langsung di detail agenda | Pekerjaan lanjutan tercatat bersama konteks rapatnya. |
+| US-08 | Admin DDIT | Memilih tujuan issue Jira sekali di Integrasi | Anggota tidak perlu memilih board dan project setiap kali membuat issue. |
+| US-09 | Admin DDIT | Membuat issue Jira dari detail agenda dan menugaskannya ke anggota Jira | Saya bisa membawa hasil rapat ke backlog tim dan kembali ke konteks rapat dari Jira. |
 | US-10 | Koordinator | Memfilter rekap berdasarkan direktorat dan periode | Saya bisa mengetahui jumlah kegiatan, hasil yang belum dicatat, dan task yang membutuhkan perhatian. |
 | US-11 | Admin daerah | Menyalin checklist yang sudah dipakai unit lain dan mengubah PIC serta tenggatnya | Saya bisa memulai kegiatan serupa dengan langkah kerja yang sudah tersedia. |
 | US-12 | Penerima agenda | Membuka link lampiran dari Telegram tanpa login | Saya bisa membaca surat atau bahan rapat langsung dari HP atau komputer. |
@@ -119,7 +120,7 @@ flowchart TD
 - **Jadwal dan rekap.** Rekap dihitung berdasarkan tanggal kegiatan. Kegiatan berulang dihitung per tanggal pelaksanaan. Agenda berstatus **Terjadwal**, **Terlaksana**, dan **Batal** ditampilkan terpisah. Perubahan jadwal mengubah tanggal agenda yang sama. Pada hasil rekap, jumlah task selesai dan lewat tenggat dihitung dari task yang terkait dengan agenda pada periode terpilih. Task lewat tenggat berarti tenggat sudah lewat dan task belum selesai.
 - **Waktu yang belum pasti.** Format **07.30–Selesai WIB** dapat ditampilkan di Telegram. Jika kegiatan punya jam mulai tanpa jam selesai, pengguna menentukan durasi atau jam selesai saat menyiapkan acara kalender. Kegiatan tanpa jam dapat disimpan sebagai acara seharian setelah pengguna memilih opsi itu.
 - **Data yang disimpan.** Sistem menyimpan agenda, hasil, tindak lanjut, lokasi, peserta, riwayat pengiriman, referensi issue Jira, dan metadata lampiran. Berkas disimpan di storage privat.
-- **Akses unit.** Detail agenda, hasil, dan task mengikuti hak akses pengguna di web. Hanya admin yang berwenang dapat mengunggah dan mengelola lampiran. PIC yang ditugaskan atau admin berwenang dapat mengubah status task. Admin memilih informasi dan lampiran yang akan dibagikan pada tahap preview.
+- **Akses unit.** Detail agenda, hasil, dan tindak lanjut mengikuti hak akses pengguna di web. Admin dan notulis dapat mencatat hasil dan catatan tindak lanjut. Hanya admin yang berwenang dapat membuat issue Jira, mengunggah, dan mengelola lampiran. Admin memilih informasi dan lampiran yang akan dibagikan pada tahap preview.
 
 ### 8.1 Akses lampiran melalui link khusus
 
@@ -134,9 +135,9 @@ Stack, penyimpanan file, deploy, dan biaya pilot dijelaskan di [infrastructure.m
 
 ## 9. Rincian integrasi pihak ketiga
 
-### 9.1 Telegram · Publikasi agenda dan pembaruan tugas
+### 9.1 Telegram · Publikasi agenda
 
-- **Cara kerja.** Admin menghubungkan bot ke grup tujuan. Jika nama grup diubah di Telegram, admin menekan **Segarkan nama grup** di Pengaturan, Integrasi agar nama di Kalendra ikut berubah. Dari web, admin dapat mengirim pratinjau yang sudah dikonfirmasi untuk rentang atau tanggal pilihannya, lalu mengirim lagi ketika agenda direvisi. Setiap pengiriman menjadi pesan baru dan tidak mengubah pesan sebelumnya. Pesan memuat link detail agenda dan link khusus untuk lampiran yang dibagikan. Link lampiran dapat dibuka tanpa login sesuai aturan pada bagian 8.1. Jika admin membagikan ringkasan tugas, PIC dapat menekan **Selesai** atau **Ada Kendala** di grup dan melihat hasilnya di web.
+- **Cara kerja.** Admin menghubungkan bot ke grup tujuan. Jika nama grup diubah di Telegram, admin menekan **Segarkan nama grup** di Pengaturan, Integrasi agar nama di Kalendra ikut berubah. Dari web, admin dapat mengirim pratinjau yang sudah dikonfirmasi untuk rentang atau tanggal pilihannya, lalu mengirim lagi ketika agenda direvisi. Setiap pengiriman menjadi pesan baru dan tidak mengubah pesan sebelumnya. Pesan memuat link detail agenda dan link khusus untuk lampiran yang dibagikan. Link lampiran dapat dibuka tanpa login sesuai aturan pada bagian 8.1.
 - **Akses dan data.** PIC menghubungkan akun Telegram dengan akun web satu kali tanpa input nomor HP atau OTP berbayar. Sistem hanya menerima perubahan status dari akun yang berwenang atas task tersebut. Dokumen dan catatan rapat tersimpan di web. Ringkasan yang dibagikan mengikuti informasi yang sudah diperiksa admin pada preview.
 - **Saat pengiriman gagal.** Agenda dan task tetap tersimpan. Admin dapat melihat grup yang gagal menerima pesan dan mencoba pengiriman lagi. Jika pesan asli sudah tidak tersedia, sistem meminta admin mengonfirmasi sebelum mengirim pesan baru.
 - **Biaya.** Telegram Bot API dapat dipakai dalam batas pengiriman gratis. [Dokumentasi Bot API](https://core.telegram.org/bots/api) · [Batas pengiriman bot](https://core.telegram.org/bots/faq)
@@ -152,11 +153,11 @@ Stack, penyimpanan file, deploy, dan biaya pilot dijelaskan di [infrastructure.m
 - **Cara kerja.** Admin mencari nama venue pada daftar lokasi di web, lalu memilih lokasi yang sudah tersimpan. Untuk venue baru, admin mengisi nama dan alamat serta dapat menempel link Google Maps yang mengarah ke titik lokasi yang tepat. Jika link belum diisi, sistem menyiapkan link pencarian dari nama dan alamat. Anggota menekan **Buka di Google Maps** dari detail agenda.
 - **Batas versi pertama dan biaya.** Hasil pencarian di editor berasal dari daftar lokasi sistem. Google Maps dibuka melalui tautan Maps URL yang tidak memerlukan API key. Autocomplete tempat dari Google Places dapat dipertimbangkan setelah pilot. Layanan tersebut memerlukan pengaturan billing tersendiri. [Dokumentasi Maps URLs](https://developers.google.com/maps/documentation/urls/get-started) · [Billing Google Places API](https://developers.google.com/maps/documentation/places/web-service/usage-and-billing)
 
-### 9.4 Jira Cloud · Buat issue dari tindak lanjut
+### 9.4 Jira Cloud · Buat issue dari detail agenda
 
-- **Cara kerja.** Admin menghubungkan Jira Cloud melalui OAuth Atlassian. Dari task yang sudah tersimpan, admin memilih board, project jika diperlukan, dan assignee yang dapat ditugaskan di project tersebut. Setelah konfirmasi, sistem membuat issue berisi judul, deskripsi, dan link balik ke agenda. Sistem menyimpan nomor serta link issue pada task lokal.
+- **Cara kerja.** Admin menghubungkan Jira Cloud melalui OAuth Atlassian dan memilih tujuan issue (site, board, project, jenis issue) sekali di Pengaturan, Integrasi. Dari detail agenda, admin mengisi judul dan deskripsi serta memilih assignee dari anggota Jira. Tombol **Muat** menyegarkan daftar anggota. Setelah konfirmasi, sistem membuat issue berisi judul, deskripsi, dan link balik ke agenda, lalu menyimpan nomor serta link issue sebagai tindak lanjut agenda.
 - **Prasyarat.** Board harus dapat diakses akun Jira yang terhubung. Project, jenis issue, dan status awal yang dipilih perlu memenuhi filter serta konfigurasi backlog. Pilot memakai satu board Scrum DDIT yang telah diperiksa dengan akun yang berwenang membuat dan menugaskan issue.
-- **Batas versi pertama.** Alur bergerak dari task di web ke issue Jira. Perubahan status Jira tidak otomatis mengubah rekap web. Task lokal tetap bisa dibuka dan dikelola saat Jira belum terhubung atau sedang gagal. Jika pembuatan issue berhasil tetapi penempatan backlog gagal, sistem menampilkan nomor issue dan menyediakan percobaan ulang untuk langkah yang belum selesai.
+- **Batas versi pertama.** Alur bergerak dari agenda di web ke issue Jira. Perubahan status Jira tidak otomatis mengubah rekap web. Catatan tindak lanjut tetap bisa dikelola saat Jira belum terhubung atau sedang gagal. Jika pembuatan issue berhasil tetapi penempatan backlog gagal, sistem menampilkan peringatan dengan nomor issue. Jika hasil pembuatan belum pasti, admin menekan **Periksa hasil**.
 - **Biaya.** Jira Cloud Free tersedia hingga 10 pengguna Jira. Integrasi memakai API Jira Cloud dalam batas penggunaan yang berlaku. DDIT juga bisa memakai site Jira Cloud yang sudah tersedia jika aksesnya mendukung. [Paket Jira Cloud](https://www.atlassian.com/software/jira/jira/pricing) · [OAuth Atlassian](https://developer.atlassian.com/cloud/jira/platform/oauth-2-3lo-apps/) · [Jira Issues API](https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issues/) · [Jira Backlog API](https://developer.atlassian.com/cloud/jira/software/rest/api-group-backlog/)
 
 ## 10. Rencana sprint pengembangan
@@ -210,9 +211,9 @@ Mulai dengan satu periode agenda mingguan di DDIT, satu grup Telegram, dan satu 
 
 1. Buat agenda rutin dari template, lampirkan bahan rapat, lalu kirim ke grup Telegram uji.
 2. Buka link surat PDF dari pesan Telegram di HP tanpa login. Setelah itu, buka detail agenda sebagai anggota dan tunjukkan opsi Google Calendar.
-3. Buka agenda yang sudah terlaksana, catat keputusan, buat tindak lanjut, dan tetapkan PIC.
-4. Perbarui progres dari Telegram, lalu tunjukkan status yang sama di web.
-5. Buat issue di backlog Jira untuk satu tindak lanjut IT. Buka issue tersebut dan ikuti link kembali ke agenda asal.
+3. Buka agenda yang sudah terlaksana, catat hasil dan keputusan, lalu tambah catatan tindak lanjut.
+4. Tanyakan agenda dan backlog Jira lewat chat pribadi bot Telegram.
+5. Dari detail agenda, buat issue di backlog Jira dan pilih assignee. Buka issue tersebut dan ikuti link kembali ke agenda asal.
 6. Pilih periode dan direktorat pada dashboard untuk melihat jumlah kegiatan, hasil yang tercatat, dan tindak lanjut yang perlu ditangani.
 
 ## 12. Rujukan teknis tambahan

@@ -2,6 +2,8 @@
 
 Status **diimplementasikan dan diuji pada pilot DDIT**. Lihat hasil pemeriksaan pada [handoff](HANDOFF.md).
 
+> **Pembaruan.** Perintah `/tugas`, `/status`, `/batal`, tombol progres tugas di grup, dan konfirmasi perubahan status sudah dihapus karena tindak lanjut kini dicatat di detail agenda Kalendra. Bot tetap melayani agenda, backlog Jira, dan detail issue. Bagian di bawah yang membahas tugas dan status dipertahankan sebagai catatan sejarah pilot.
+
 ## Tujuan pilot DDIT
 
 Gunakan bot `@kalendra_ddit_test_bot` untuk membaca agenda Kalendra, melihat tugas yang ditugaskan, menampilkan isu dan backlog Jira, serta memperbarui status tugas Kalendra. Pengguna bisa memakai tombol, slash command, atau kalimat sehari-hari.
